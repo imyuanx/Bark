@@ -34,7 +34,8 @@ final class PolicyTests: XCTestCase {
         XCTAssertEqual(AddressDraft.evaluate("https://bark.example/"), .saved("https://bark.example"))
         XCTAssertEqual(AddressDraft.evaluate("https://api.day.app"), .saved("https://api.day.app"))
         if case let .rejected(message) = AddressDraft.evaluate("file:///tmp/bark") {
-            XCTAssertTrue(message.contains("不会发起网络请求"))
+            XCTAssertTrue(message.contains("主机名"))
+            XCTAssertFalse(message.contains("已连接"))
         } else {
             XCTFail("file URL must be rejected")
         }
@@ -214,5 +215,41 @@ final class PolicyTests: XCTestCase {
             APNsTokenPolicy.Input(userEnabled: true, signingAcknowledged: false)
         )
         XCTAssertEqual(apns, .blockedUnsigned)
+    }
+
+    func testEverydayCopyStaysPlain() {
+        let samples = [
+            EverydayCopy.purpose,
+            EverydayCopy.noKey,
+            EverydayCopy.keyNeedsServer,
+            EverydayCopy.noMessages,
+            EverydayCopy.advancedHint,
+            EverydayCopy.officialServer,
+            EverydayCopy.notificationCaption("已允许"),
+            EverydayCopy.notificationCaption("已拒绝"),
+            EverydayCopy.notificationCaption("未询问"),
+            EverydayCopy.menuStatus(permissionName: "已允许", serverAddress: "", hasPushLink: false),
+            EverydayCopy.menuStatus(permissionName: "已拒绝", serverAddress: "https://bark.example", hasPushLink: true),
+            EverydayCopy.menuStatus(permissionName: "已允许", serverAddress: "https://api.day.app", hasPushLink: true),
+            EverydayCopy.menuStatus(permissionName: "已允许", serverAddress: "https://bark.example", hasPushLink: false),
+            EverydayCopy.menuStatus(permissionName: "已允许", serverAddress: "https://bark.example", hasPushLink: true)
+        ]
+        let joined = samples.joined(separator: "\n")
+        for term in ["registerForRemoteNotifications", "/register", "device_type", "entitlement", "SDK", "已连接", "已送达", "已验证"] {
+            XCTAssertFalse(joined.contains(term), term)
+        }
+        XCTAssertEqual(EverydayCopy.serverNotice(for: "https://api.day.app"), EverydayCopy.officialServer)
+        XCTAssertEqual(EverydayCopy.serverNotice(for: "https://API.DAY.APP/register"), EverydayCopy.officialServer)
+        XCTAssertNil(EverydayCopy.serverNotice(for: "https://bark.example"))
+        XCTAssertNil(EverydayCopy.serverNotice(for: ""))
+        XCTAssertEqual(
+            EverydayCopy.menuStatus(permissionName: "已允许", serverAddress: "https://api.day.app", hasPushLink: true),
+            "官方服务器不可用"
+        )
+        XCTAssertEqual(
+            EverydayCopy.menuStatus(permissionName: "已允许", serverAddress: "https://bark.example", hasPushLink: true),
+            "可以复制推送链接"
+        )
+        XCTAssertEqual(EverydayCopy.notificationCaption("已允许"), "通知已开启")
     }
 }

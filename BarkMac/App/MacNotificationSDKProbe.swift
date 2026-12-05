@@ -8,7 +8,7 @@ enum MacNotificationSDKProbe {
     static var summary: String {
         if #available(macOS 10.14, *) {
             _ = MacNotificationServiceCompileProbe.self
-            return "通知服务扩展类在这个 macOS SDK 中可编译。本构建没有安装 appex，也没有观察系统是否调用它。"
+            return "只确认这个类能编译。没有安装扩展，也没有看到系统调用它。"
         }
         return "这个部署版本看不到 UNNotificationServiceExtension。"
     }

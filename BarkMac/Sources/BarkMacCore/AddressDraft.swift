@@ -19,7 +19,7 @@ enum AddressDraft {
               let host = components.host,
               !host.isEmpty
         else {
-            return .rejected("需要包含主机名的 http 或 https 地址。这里只做本地保存，不会发起网络请求。")
+            return .rejected("请填写带主机名的 http 或 https 地址。")
         }
         var normalized = trimmed
         while normalized.hasSuffix("/") {

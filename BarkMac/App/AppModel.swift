@@ -89,14 +89,6 @@ final class AppModel: ObservableObject {
         RegistrationPolicy.decision(forAddress: serverAddress)
     }
 
-    var staysRunningLabel: String {
-        stayResident ? "关闭最后窗口：继续运行" : "关闭最后窗口：退出应用"
-    }
-
-    var dockLabel: String {
-        showDockIcon ? "Dock 图标：显示" : "Dock 图标：隐藏，菜单栏图标仍在"
-    }
-
     func saveDraft() {
         switch AddressDraft.evaluate(addressDraft) {
         case .cleared:

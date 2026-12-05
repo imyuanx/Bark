@@ -10,26 +10,24 @@ enum LocalHistory {
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let model: AppModel
     private let openMain: () -> Void
-    private let openSettings: () -> Void
     private var statusItem: NSStatusItem?
 
     var isInstalled: Bool {
         statusItem?.button != nil
     }
 
-    init(model: AppModel, openMain: @escaping () -> Void, openSettings: @escaping () -> Void) {
+    init(model: AppModel, openMain: @escaping () -> Void) {
         self.model = model
         self.openMain = openMain
-        self.openSettings = openSettings
     }
 
     func install() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
-            let image = NSImage(systemSymbolName: "bell.fill", accessibilityDescription: "Bark")
+            let image = NSImage(systemSymbolName: "bell.fill", accessibilityDescription: "Bark Mac")
             image?.isTemplate = true
             button.image = image
-            button.toolTip = "Bark"
+            button.toolTip = "Bark Mac"
             button.setAccessibilityLabel("Bark 菜单")
         }
         let menu = NSMenu()
@@ -44,43 +42,24 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             return
         }
         menu.removeAllItems()
-        addDisabled("Bark Mac")
-        menu.addItem(.separator())
-        addDisabled(model.stages.permissionLine)
-        addDisabled(model.stages.apnsLine)
-        addDisabled(model.stages.backendLine)
-        addDisabled(model.stages.deliveryLine)
-        addDisabled(model.registration.statusLine)
-        if let latest = LocalHistory.latest() {
-            addDisabled(PrivacySummary.menuLine(
-                title: latest.title,
-                body: latest.body,
-                deviceKey: model.independentKey
-            ))
-        } else {
-            addDisabled(PrivacySummary.emptyMenuLine)
-        }
-        if !model.statusNote.isEmpty {
-            addDisabled(model.statusNote)
-        }
-        menu.addItem(.separator())
-        addAction("打开主窗口", action: #selector(openMainWindow), key: "o", enabled: true)
-        addAction("设置…", action: #selector(openSettingsWindow), key: ",", enabled: true)
         let url = PushLink.copyableURL(
             baseAddress: model.serverAddress,
             independentKey: model.independentKey
         )
-        addAction(
-            url == nil ? "复制推送 URL（尚无独立 key）" : "复制推送 URL",
-            action: #selector(copyPushURL),
-            key: "",
-            enabled: url != nil
-        )
+        addDisabled(EverydayCopy.menuStatus(
+            permissionName: model.permissionText,
+            serverAddress: model.serverAddress,
+            hasPushLink: url != nil
+        ))
         menu.addItem(.separator())
-        addAction("退出 Bark Mac", action: #selector(quit), key: "q", enabled: true)
+        addAction(EverydayCopy.openWindow, action: #selector(openMainWindow), key: "o", enabled: true)
+        addAction(EverydayCopy.copyLink, action: #selector(copyPushURL), key: "", enabled: url != nil)
+        menu.addItem(.separator())
+        addAction(EverydayCopy.quit, action: #selector(quit), key: "q", enabled: true)
     }
 
     func menuWillOpen(_ menu: NSMenu) {
+        _ = menu
         rebuild()
     }
 
@@ -99,10 +78,6 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     @objc private func openMainWindow() {
         openMain()
-    }
-
-    @objc private func openSettingsWindow() {
-        openSettings()
     }
 
     @objc private func copyPushURL() {

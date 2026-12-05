@@ -1,0 +1,69 @@
+import Foundation
+
+/// Short strings for the window and menu. Diagnostic stage lines stay elsewhere.
+enum EverydayCopy {
+    static let purpose = "把通知送到这台 Mac。"
+    static let noKey = "还没有设备密钥"
+    static let keyNeedsServer = "已有设备密钥。换一个可用的服务器后即可复制链接。"
+    static let noMessages = "还没有消息"
+    static let advancedHint = "默认全部关闭，启动时不会注册。"
+    static let officialServer = "这是官方服务器，这台 Mac 不会向它注册。"
+    static let stayResident = "关闭窗口后留在菜单栏"
+    static let showDock = "在 Dock 中显示"
+    static let enableNotifications = "开启通知"
+    static let notificationsOn = "通知已开启"
+    static let notificationsDenied = "系统已拒绝通知。请到系统设置里打开。"
+    static let openNotificationSettings = "打开通知设置"
+    static let save = "保存"
+    static let clear = "清除"
+    static let copyLink = "复制推送链接"
+    static let copied = "已复制"
+    static let advanced = "高级"
+    static let openWindow = "打开窗口"
+    static let quit = "退出"
+    static let serverField = "服务器"
+    static let linkField = "推送链接"
+    static let notificationField = "通知"
+    static let historyField = "最近消息"
+
+    static func serverNotice(for address: String) -> String? {
+        guard RegistrationPolicy.decision(forAddress: address).block == .officialServer else {
+            return nil
+        }
+        return officialServer
+    }
+
+    static func notificationCaption(_ permissionName: String) -> String {
+        switch permissionName {
+        case "已允许":
+            return notificationsOn
+        case "已拒绝":
+            return notificationsDenied
+        case "临时授权":
+            return "通知为临时授权"
+        case "临时会话":
+            return "通知只在这次会话里有效"
+        case "正在读取":
+            return "正在查看通知权限"
+        default:
+            return "还没有开启通知"
+        }
+    }
+
+    /// One menu line. Official-server rejection wins, then a denied permission, then setup.
+    static func menuStatus(permissionName: String, serverAddress: String, hasPushLink: Bool) -> String {
+        if RegistrationPolicy.decision(forAddress: serverAddress).block == .officialServer {
+            return "官方服务器不可用"
+        }
+        if permissionName == "已拒绝" {
+            return "通知已被拒绝"
+        }
+        if serverAddress.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "还没有服务器"
+        }
+        if !hasPushLink {
+            return "还没有推送链接"
+        }
+        return "可以复制推送链接"
+    }
+}

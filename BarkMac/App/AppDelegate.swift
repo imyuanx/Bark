@@ -11,8 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = StatusMenuController(
             model: model,
-            openMain: { [weak self] in self?.windows?.showMain() },
-            openSettings: { [weak self] in self?.windows?.showSettings() }
+            openMain: { [weak self] in self?.windows?.showMain() }
         )
         statusMenu = menu
         windows = WindowPresenter(model: model, requestPermission: { [weak self] in
@@ -61,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let wantsHidden = !model.showDockIcon
         let hide = DockPolicy.hidesDock(preferenceHidden: wantsHidden, statusItemInstalled: installed)
         if wantsHidden && !hide {
-            model.revertDockIconVisible(note: "菜单栏图标不可用，已恢复 Dock 图标，避免应用没有入口。")
+            model.revertDockIconVisible(note: "菜单栏图标没能显示，已恢复 Dock 图标。")
         }
         NSApp.setActivationPolicy(hide ? .accessory : .regular)
     }

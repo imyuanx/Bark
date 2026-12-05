@@ -35,37 +35,37 @@
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000019 /* MainWindowView.swift */;
 		};
-		AC0000000000000000000038 /* SettingsWindowView.swift in Sources */ = {
+		AC0000000000000000000038 /* StatusMenuController.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001A /* SettingsWindowView.swift */;
+			fileRef = AC000000000000000000001A /* StatusMenuController.swift */;
 		};
-		AC0000000000000000000039 /* StatusMenuController.swift in Sources */ = {
+		AC0000000000000000000039 /* WindowPresenter.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001B /* StatusMenuController.swift */;
+			fileRef = AC000000000000000000001B /* WindowPresenter.swift */;
 		};
-		AC000000000000000000003A /* WindowPresenter.swift in Sources */ = {
+		AC000000000000000000003A /* APNsTokenPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001C /* WindowPresenter.swift */;
+			fileRef = AC000000000000000000001E /* APNsTokenPolicy.swift */;
 		};
-		AC000000000000000000003B /* APNsTokenPolicy.swift in Sources */ = {
+		AC000000000000000000003B /* AddressDraft.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001F /* APNsTokenPolicy.swift */;
+			fileRef = AC000000000000000000001F /* AddressDraft.swift */;
 		};
-		AC000000000000000000003C /* AddressDraft.swift in Sources */ = {
+		AC000000000000000000003C /* AppStorageKeys.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000020 /* AddressDraft.swift */;
+			fileRef = AC0000000000000000000020 /* AppStorageKeys.swift */;
 		};
-		AC000000000000000000003D /* AppStorageKeys.swift in Sources */ = {
+		AC000000000000000000003D /* DeliveryStages.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000021 /* AppStorageKeys.swift */;
+			fileRef = AC0000000000000000000021 /* DeliveryStages.swift */;
 		};
-		AC000000000000000000003E /* DeliveryStages.swift in Sources */ = {
+		AC000000000000000000003E /* DockPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000022 /* DeliveryStages.swift */;
+			fileRef = AC0000000000000000000022 /* DockPolicy.swift */;
 		};
-		AC000000000000000000003F /* DockPolicy.swift in Sources */ = {
+		AC000000000000000000003F /* EverydayCopy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000023 /* DockPolicy.swift */;
+			fileRef = AC0000000000000000000023 /* EverydayCopy.swift */;
 		};
 		AC0000000000000000000040 /* KeyIsolation.swift in Sources */ = {
 			isa = PBXBuildFile;
@@ -97,7 +97,7 @@
 		};
 		AC0000000000000000000047 /* Assets.xcassets in Resources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001E /* Assets.xcassets */;
+			fileRef = AC000000000000000000001D /* Assets.xcassets */;
 		};
 /* End PBXBuildFile section */
 
@@ -151,52 +151,52 @@
 			path = MainWindowView.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001A /* SettingsWindowView.swift */ = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = SettingsWindowView.swift;
-			sourceTree = "<group>";
-		};
-		AC000000000000000000001B /* StatusMenuController.swift */ = {
+		AC000000000000000000001A /* StatusMenuController.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = StatusMenuController.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001C /* WindowPresenter.swift */ = {
+		AC000000000000000000001B /* WindowPresenter.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = WindowPresenter.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001F /* APNsTokenPolicy.swift */ = {
+		AC000000000000000000001E /* APNsTokenPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = APNsTokenPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000020 /* AddressDraft.swift */ = {
+		AC000000000000000000001F /* AddressDraft.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AddressDraft.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000021 /* AppStorageKeys.swift */ = {
+		AC0000000000000000000020 /* AppStorageKeys.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AppStorageKeys.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000022 /* DeliveryStages.swift */ = {
+		AC0000000000000000000021 /* DeliveryStages.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = DeliveryStages.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000023 /* DockPolicy.swift */ = {
+		AC0000000000000000000022 /* DockPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = DockPolicy.swift;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000023 /* EverydayCopy.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = EverydayCopy.swift;
 			sourceTree = "<group>";
 		};
 		AC0000000000000000000024 /* KeyIsolation.swift */ = {
@@ -241,13 +241,13 @@
 			path = WindowPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001D /* Info.plist */ = {
+		AC000000000000000000001C /* Info.plist */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.xml;
 			path = Info.plist;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001E /* Assets.xcassets */ = {
+		AC000000000000000000001D /* Assets.xcassets */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = folder.assetcatalog;
 			path = Assets.xcassets;
@@ -324,11 +324,10 @@
 				AC0000000000000000000017 /* MacNotificationSDKProbe.swift */,
 				AC0000000000000000000018 /* main.swift */,
 				AC0000000000000000000019 /* MainWindowView.swift */,
-				AC000000000000000000001A /* SettingsWindowView.swift */,
-				AC000000000000000000001B /* StatusMenuController.swift */,
-				AC000000000000000000001C /* WindowPresenter.swift */,
-				AC000000000000000000001D /* Info.plist */,
-				AC000000000000000000001E /* Assets.xcassets */,
+				AC000000000000000000001A /* StatusMenuController.swift */,
+				AC000000000000000000001B /* WindowPresenter.swift */,
+				AC000000000000000000001C /* Info.plist */,
+				AC000000000000000000001D /* Assets.xcassets */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -344,11 +343,12 @@
 		AC000000000000000000000F /* BarkMacCore */ = {
 			isa = PBXGroup;
 			children = (
-				AC000000000000000000001F /* APNsTokenPolicy.swift */,
-				AC0000000000000000000020 /* AddressDraft.swift */,
-				AC0000000000000000000021 /* AppStorageKeys.swift */,
-				AC0000000000000000000022 /* DeliveryStages.swift */,
-				AC0000000000000000000023 /* DockPolicy.swift */,
+				AC000000000000000000001E /* APNsTokenPolicy.swift */,
+				AC000000000000000000001F /* AddressDraft.swift */,
+				AC0000000000000000000020 /* AppStorageKeys.swift */,
+				AC0000000000000000000021 /* DeliveryStages.swift */,
+				AC0000000000000000000022 /* DockPolicy.swift */,
+				AC0000000000000000000023 /* EverydayCopy.swift */,
 				AC0000000000000000000024 /* KeyIsolation.swift */,
 				AC0000000000000000000025 /* NotificationPermissionCopy.swift */,
 				AC0000000000000000000026 /* PrivacySummary.swift */,
@@ -455,14 +455,14 @@
 				AC0000000000000000000035 /* MacNotificationSDKProbe.swift in Sources */,
 				AC0000000000000000000036 /* main.swift in Sources */,
 				AC0000000000000000000037 /* MainWindowView.swift in Sources */,
-				AC0000000000000000000038 /* SettingsWindowView.swift in Sources */,
-				AC0000000000000000000039 /* StatusMenuController.swift in Sources */,
-				AC000000000000000000003A /* WindowPresenter.swift in Sources */,
-				AC000000000000000000003B /* APNsTokenPolicy.swift in Sources */,
-				AC000000000000000000003C /* AddressDraft.swift in Sources */,
-				AC000000000000000000003D /* AppStorageKeys.swift in Sources */,
-				AC000000000000000000003E /* DeliveryStages.swift in Sources */,
-				AC000000000000000000003F /* DockPolicy.swift in Sources */,
+				AC0000000000000000000038 /* StatusMenuController.swift in Sources */,
+				AC0000000000000000000039 /* WindowPresenter.swift in Sources */,
+				AC000000000000000000003A /* APNsTokenPolicy.swift in Sources */,
+				AC000000000000000000003B /* AddressDraft.swift in Sources */,
+				AC000000000000000000003C /* AppStorageKeys.swift in Sources */,
+				AC000000000000000000003D /* DeliveryStages.swift in Sources */,
+				AC000000000000000000003E /* DockPolicy.swift in Sources */,
+				AC000000000000000000003F /* EverydayCopy.swift in Sources */,
 				AC0000000000000000000040 /* KeyIsolation.swift in Sources */,
 				AC0000000000000000000041 /* NotificationPermissionCopy.swift in Sources */,
 				AC0000000000000000000042 /* PrivacySummary.swift in Sources */,

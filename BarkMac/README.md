@@ -2,16 +2,16 @@
 
 原生 macOS 菜单栏首版，和 iOS / watchOS 工程分开。默认不签名、不注册、不发送推送。
 
-English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. Closing the last window leaves the app running unless you turn that off. The Dock icon can be hidden only while the menu-bar icon exists. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
+English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. One compact window holds the server, push link, notification button, and the two everyday preferences. The four registration gates and diagnostic lines sit behind 高级 and stay off until the user turns them on. Closing the last window leaves the app running unless you turn that off. The Dock icon can be hidden only while the menu-bar icon exists. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
 
 ## 首版有什么
 
-- 菜单栏图标一直在。菜单里是通知权限、服务器配置、注册状态、最近消息的摘要，以及打开主窗口、打开设置、退出。
-- 复制推送 URL 只有在本应用自己的 key 非空时才可点。首版不写入这个 key，所以这一项是停用的，菜单标题里也不放 key。
-- 关闭最后一扇窗口后默认继续运行。设置里可以改成关闭窗口即退出。
+- 菜单栏图标一直在。菜单只有一行状态、打开窗口、复制推送链接和退出。
+- 复制推送链接只有在本应用自己的 key 非空、并且地址可用时才可点。菜单标题里不放 key。
+- 关闭最后一扇窗口后默认继续运行。同一个窗口里可以改成关闭窗口即退出。
 - Dock 图标默认显示，可以关掉。关掉之后激活策略是辅助程序（没有 Dock 图标），菜单栏图标仍能打开窗口。菜单栏图标若没有创建出来，会把 Dock 图标改回显示。
-- 服务器地址只保存在本机 `UserDefaults`。保存不发起网络请求。
-- 菜单把系统通知权限、APNs token、后端注册、服务端投递分成四行。默认分别是未询问或正在读取、未请求、未请求、未观察。
+- 服务器地址只保存在本机 `UserDefaults`。保存不发起网络请求。官方地址可以保存，但界面会写明这台 Mac 不会向它注册。
+- 默认窗口不列出四行诊断。高级里仍分开显示系统通知权限、APNs token、后端注册、服务端投递。默认分别是未询问或正在读取、未请求、未请求、未观察。
 
 ## 首版没有什么
 
@@ -25,7 +25,7 @@ English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not 
 
 ## 四个阶段
 
-界面把下面四件事分开。前一件成功不会把后一件标成完成。
+这四件事仍分开记录，放在窗口的「高级」里。默认界面和菜单不逐条列出。前一件成功不会把后一件标成完成。
 
 1. 系统通知权限：`UNUserNotificationCenter` 的授权。只表示本机能不能显示通知。
 2. APNs token：`NSApplication.registerForRemoteNotifications` 的回调。默认不调用。token 不显示在菜单里。
