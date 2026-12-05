@@ -21,15 +21,27 @@ private final class NoDragLabel: NSTextField {
 }
 
 /// Selected segment. The titlebar is already Liquid Glass; this view is the
-/// clicked item, not a flat fill on top of it. `cornerRadius == height / 2`
-/// makes the first and last caps semicircles.
+/// clicked item, not a flat fill. `cornerRadius == height / 2` makes the
+/// first and last caps semicircles. Its frame is assigned by the tab control;
+/// Auto Layout must not pull it back to the origin.
 @available(macOS 26.0, *)
 private final class NoDragGlassEffectView: NSGlassEffectView {
     override var mouseDownCanMoveWindow: Bool { false }
+
+    var placedFrame: NSRect = .zero
+    private var isLockingFrame = false
+
+    override func layout() {
+        super.layout()
+        guard !isLockingFrame, placedFrame.width > 0, frame != placedFrame else { return }
+        isLockingFrame = true
+        frame = placedFrame
+        isLockingFrame = false
+    }
 }
 
-/// Capsule tab control. The selected segment is an `NSGlassEffectView` whose
-/// content is the label. There is no painted track.
+/// Capsule tab control. Titles never leave their slots. The glass highlight
+/// is a separate view placed behind the clicked slot.
 private final class CapsuleTabControl: NSView {
     static let segmentWidth: CGFloat = 76
     static let barHeight: CGFloat = 28
@@ -44,11 +56,6 @@ private final class CapsuleTabControl: NSView {
     private let glassContent = NoDragView()
     private var selectionGlass: NSView?
     private var didInstallGlass = false
-    private var glassLeading: NSLayoutConstraint?
-    private var glassWidth: NSLayoutConstraint?
-    private var glassHeight: NSLayoutConstraint?
-    private var contentWidth: NSLayoutConstraint?
-    private var contentHeight: NSLayoutConstraint?
 
     init(titles: [String]) {
         self.titles = titles
@@ -94,38 +101,13 @@ private final class CapsuleTabControl: NSView {
     override func layout() {
         super.layout()
         installGlassIfNeeded()
-        let rect = segmentRect(selectedIndex)
-        if #available(macOS 26.0, *), let glass = selectionGlass as? NSGlassEffectView {
-            glass.cornerRadius = rect.height / 2
-            glassLeading?.constant = rect.minX
-            glassWidth?.constant = rect.width
-            glassHeight?.constant = rect.height
-            contentWidth?.constant = rect.width
-            contentHeight?.constant = rect.height
-            glass.layer?.masksToBounds = true
-            if glass.contentView !== glassContent {
-                glass.contentView = glassContent
-            }
-        } else if let glass = selectionGlass {
-            glass.frame = rect
-            glass.layer?.cornerRadius = rect.height / 2
-            glass.layer?.masksToBounds = true
-        }
+        placeGlass(in: segmentRect(selectedIndex))
         for (index, label) in labels.enumerated() {
-            let segment = segmentRect(index)
-            if index == selectedIndex, selectionGlass != nil, glassContent.superview != nil {
-                if label.superview !== glassContent {
-                    label.removeFromSuperview()
-                    glassContent.addSubview(label)
-                }
-                label.frame = CGRect(x: 0, y: 0, width: rect.width, height: rect.height)
-            } else {
-                if label.superview !== self {
-                    label.removeFromSuperview()
-                }
+            if label.superview !== self {
+                label.removeFromSuperview()
                 addSubview(label)
-                label.frame = segment
             }
+            label.frame = segmentRect(index)
         }
     }
 
@@ -143,29 +125,11 @@ private final class CapsuleTabControl: NSView {
         if #available(macOS 26.0, *) {
             let glass = NoDragGlassEffectView()
             glass.style = .regular
-            glassContent.translatesAutoresizingMaskIntoConstraints = false
+            glass.translatesAutoresizingMaskIntoConstraints = true
+            glassContent.translatesAutoresizingMaskIntoConstraints = true
             glass.contentView = glassContent
-            glass.translatesAutoresizingMaskIntoConstraints = false
-            let contentWidth = glassContent.widthAnchor.constraint(equalToConstant: Self.segmentWidth)
-            let contentHeight = glassContent.heightAnchor.constraint(equalToConstant: Self.barHeight)
-            contentWidth.isActive = true
-            contentHeight.isActive = true
-            self.contentWidth = contentWidth
-            self.contentHeight = contentHeight
-            glass.setContentHuggingPriority(.required, for: .horizontal)
-            glass.setContentCompressionResistancePriority(.required, for: .horizontal)
-            let width = glass.widthAnchor.constraint(equalToConstant: Self.segmentWidth)
-            let height = glass.heightAnchor.constraint(equalToConstant: Self.barHeight)
-            width.isActive = true
-            height.isActive = true
             selectionGlass = glass
             addSubview(glass, positioned: .below, relativeTo: labels.first)
-            let leading = glass.leadingAnchor.constraint(equalTo: leadingAnchor)
-            leading.isActive = true
-            glass.topAnchor.constraint(equalTo: topAnchor).isActive = true
-            glassLeading = leading
-            glassWidth = width
-            glassHeight = height
         } else {
             let effect = NSVisualEffectView()
             effect.material = .hudWindow
@@ -175,6 +139,26 @@ private final class CapsuleTabControl: NSView {
             effect.layer?.masksToBounds = true
             selectionGlass = effect
             addSubview(effect, positioned: .below, relativeTo: labels.first)
+        }
+    }
+
+    /// Puts the highlight in the clicked slot without moving any title.
+    /// `NSGlassEffectView` follows its content view with Auto Layout, so the
+    /// titles stay in this control and the glass frame is reapplied after layout.
+    private func placeGlass(in rect: NSRect) {
+        guard let glass = selectionGlass else { return }
+        glass.frame = rect
+        glassContent.frame = CGRect(origin: .zero, size: rect.size)
+        if #available(macOS 26.0, *), let glass = glass as? NoDragGlassEffectView {
+            glass.placedFrame = rect
+            glass.cornerRadius = rect.height / 2
+            glass.layer?.masksToBounds = true
+            if glass.contentView !== glassContent {
+                glass.contentView = glassContent
+            }
+        } else {
+            glass.layer?.cornerRadius = rect.height / 2
+            glass.layer?.masksToBounds = true
         }
     }
 

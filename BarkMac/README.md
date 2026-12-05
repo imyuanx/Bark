@@ -2,7 +2,7 @@
 
 原生 macOS 菜单栏首版，和 iOS / watchOS 工程分开。默认不签名、不注册、不发送推送。
 
-English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. The window is a short preference pane. Its toolbar is one capsule with four labels — 通知, 服务器, 设置, and 高级. The selected segment is a Liquid Glass capsule whose end caps follow that shape, and the label stays the normal text color. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points. Closing the last window leaves the app running unless you turn that off. The Dock icon can be hidden only while the menu-bar icon exists. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
+English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. The window is a short preference pane. Its toolbar is one capsule with four labels — 通知, 服务器, 设置, and 高级. The selected segment is a Liquid Glass capsule in that tab's own slot. The four titles never move. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points. Closing the last window leaves the app running unless you turn that off. The Dock icon can be hidden only while the menu-bar icon exists. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
 
 ## 首版有什么
 
