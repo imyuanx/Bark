@@ -2,21 +2,21 @@
 
 原生 macOS 菜单栏首版，和 iOS / watchOS 工程分开。默认不签名、不注册、不发送推送。
 
-English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. The window is a short preference pane. Its toolbar is one capsule with four labels — 通知, 服务器, 设置, and 高级. The selected segment is a Liquid Glass capsule in that tab's own slot. The four titles never move. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points. Closing the last window leaves the app running unless you turn that off. The Dock icon can be hidden only while the menu-bar icon exists. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
+English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. The window is a short preference pane with two tabs, 通知 and 服务器. Closing the last window leaves the app in the menu bar. The Dock icon stays visible. Push registration gates stay in code and default off; they are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
 
 ## 首版有什么
 
 - 菜单栏图标一直在，按标记原来的宽高比，大约 26×9 点，不用红色方标。菜单只有一行状态、打开窗口、复制推送链接和退出。
 - 复制推送链接只有在本应用自己的 key 非空、并且地址可用时才可点。菜单标题里不放 key。
-- 关闭最后一扇窗口后默认继续运行。同一个窗口里可以改成关闭窗口即退出。
-- Dock 图标默认显示，可以关掉。关掉之后激活策略是辅助程序（没有 Dock 图标），菜单栏图标仍能打开窗口。菜单栏图标若没有创建出来，会把 Dock 图标改回显示。
-- 服务器地址只保存在本机 `UserDefaults`。保存不发起网络请求。官方地址可以保存，但界面会写明这台 Mac 不会向它注册。
-- 窗口工具栏是一条圆角胶囊，四页为通知、服务器、设置、高级。选中段的两端圆角和胶囊一致，文字保持普通标签色。四行诊断只在高级页。默认分别是未询问或正在读取、未请求、未请求、未观察。
+- 关闭最后一扇窗口后继续留在菜单栏。窗口里没有这个开关。
+- Dock 图标保持显示。窗口里没有隐藏 Dock 的开关。菜单栏图标若没有创建出来，仍会把 Dock 图标留在可见状态。
+- 服务器地址只保存在本机 `UserDefaults`。保存不发起网络请求。没有设备密钥时只写「还没有设备密钥」。官方地址可以保存，但界面会写明这台 Mac 不会向它注册。
+- 窗口只有通知和服务器两页。没有设置页，也没有高级页。
 
 ## 首版没有什么
 
 - 启动时不向 `api.day.app` 或任何其他服务器发送 `/register`，也不调用 `registerForRemoteNotifications`。
-- 四个开关默认关闭。只有用户同时打开“自己的签名”“向 APNs 要 token”，才会调用 `NSApplication.registerForRemoteNotifications`。只有用户再打开“隔离后端”和“允许注册”，并且地址不是官方服务器、已经有本机 token，才会发送 `/register`。
+- 四个注册开关仍在代码里，默认全部关闭，窗口里不显示，启动时也不会被打开。因此不会调用 `NSApplication.registerForRemoteNotifications`，也不会发送 `/register`。官方地址即使将来开关被打开也会拒绝。
 - 不读取、不迁移 iOS 的 key。没有本机 Mac key 时，注册请求不带 `key`。响应里的 key 如果和已知旧 key 相同，不会写入。
 - 没有消息历史数据。`LocalHistory.latest()` 固定返回空。
 - 没有安装 Notification Service Extension，因此不能承诺系统会在展示前解密，也不能承诺后台收到远程通知就写入历史。
@@ -25,7 +25,7 @@ English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not 
 
 ## 四个阶段
 
-这四件事仍分开记录，放在窗口的「高级」里。默认界面和菜单不逐条列出。前一件成功不会把后一件标成完成。
+这四件事仍在代码里分开。窗口和菜单都不逐条列出。前一件成功不会把后一件标成完成。
 
 1. 系统通知权限：`UNUserNotificationCenter` 的授权。只表示本机能不能显示通知。
 2. APNs token：`NSApplication.registerForRemoteNotifications` 的回调。默认不调用。token 不显示在菜单里。

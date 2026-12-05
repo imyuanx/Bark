@@ -14,12 +14,6 @@ struct MainWindowView: View {
                 notificationsForm
             case .server:
                 serverForm
-            case .settings:
-                settingsForm
-            case .advanced:
-                ScrollView {
-                    advancedForm
-                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -94,61 +88,6 @@ struct MainWindowView: View {
         .macGroupedForm()
     }
 
-    private var settingsForm: some View {
-        Form {
-            Section {
-                Toggle(EverydayCopy.stayResident, isOn: Binding(
-                    get: { model.stayResident },
-                    set: { model.setStayResident($0) }
-                ))
-                .macSwitchToggle()
-                Toggle(EverydayCopy.showDock, isOn: Binding(
-                    get: { model.showDockIcon },
-                    set: { model.setShowDock($0) }
-                ))
-                .macSwitchToggle()
-                if !model.statusNote.isEmpty {
-                    Text(model.statusNote)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .macGroupedForm()
-    }
-
-    private var advancedForm: some View {
-        Form {
-            Section {
-                Text(EverydayCopy.advancedHint)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                advancedToggle("已为这个应用打开推送", get: { model.signingAcknowledged }, set: model.setSigningAcknowledged)
-                advancedToggle("允许获取推送令牌", get: { model.userEnabledAPNs }, set: model.setUserEnabledAPNs)
-                advancedToggle("确认服务器接受 Mac", get: { model.backendMarkedCompatible }, set: model.setBackendMarkedCompatible)
-                advancedToggle("允许向这台服务器注册", get: { model.userEnabledBackend }, set: model.setUserEnabledBackend)
-                HStack(spacing: 8) {
-                    Button("获取令牌") { model.requestAPNsToken() }
-                    Button("注册") { model.runBackendRegistration() }
-                    Spacer(minLength: 0)
-                }
-            }
-            Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    diagnostic(model.stages.permissionLine)
-                    diagnostic(model.stages.apnsLine)
-                    diagnostic(model.stages.backendLine)
-                    diagnostic(model.stages.deliveryLine)
-                    diagnostic(model.registration.statusLine)
-                    diagnostic(MacNotificationSDKProbe.summary)
-                }
-            }
-        }
-        .macGroupedForm()
-    }
-
     @ViewBuilder
     private var historyLine: some View {
         if let latest = LocalHistory.latest() {
@@ -192,18 +131,6 @@ struct MainWindowView: View {
         PushLink.copyableURL(baseAddress: model.serverAddress, independentKey: model.independentKey)
     }
 
-    private func advancedToggle(_ title: String, get: @escaping () -> Bool, set: @escaping (Bool) -> Void) -> some View {
-        Toggle(title, isOn: Binding(get: get, set: set))
-            .macSwitchToggle()
-    }
-
-    private func diagnostic(_ text: String) -> some View {
-        Text(text)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
     private func clearAddress() {
         model.addressDraft = ""
         model.saveDraft()
@@ -238,15 +165,6 @@ private extension View {
     func macGroupedForm() -> some View {
         if #available(macOS 13.0, *) {
             self.formStyle(.grouped)
-        } else {
-            self
-        }
-    }
-
-    @ViewBuilder
-    func macSwitchToggle() -> some View {
-        if #available(macOS 13.0, *) {
-            self.toggleStyle(.switch)
         } else {
             self
         }

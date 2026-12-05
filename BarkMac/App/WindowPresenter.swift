@@ -5,8 +5,6 @@ final class PreferenceTabs: ObservableObject {
     enum Tab: Int {
         case notifications
         case server
-        case settings
-        case advanced
     }
 
     @Published var tab: Tab = .notifications
@@ -215,9 +213,7 @@ final class PreferenceToolbar: NSObject, NSToolbarDelegate {
         self.tabs = tabs
         let control = CapsuleTabControl(titles: [
             EverydayCopy.notificationField,
-            EverydayCopy.serverField,
-            EverydayCopy.settingsTab,
-            EverydayCopy.advanced
+            EverydayCopy.serverField
         ])
         self.control = control
         super.init()
