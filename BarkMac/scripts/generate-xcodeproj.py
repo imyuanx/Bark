@@ -49,6 +49,7 @@ def main() -> None:
             "AppModel.swift",
             "LiveBarkRegisterTransport.swift",
             "MacNotificationSDKProbe.swift",
+            "main.swift",
             "MainWindowView.swift",
             "SettingsWindowView.swift",
             "StatusMenuController.swift",
@@ -70,7 +71,7 @@ def main() -> None:
         ],
     }
     uncompiled = {
-        "App": ["Info.plist"],
+        "App": ["Info.plist", "Assets.xcassets"],
         "Core": ["BarkHTTPShape.swift"],
         "Signing": ["Local.xcconfig.example", "Push.entitlements.example", "Unsigned.xcconfig"],
         "Root": ["Package.swift", "README.md"],
@@ -90,7 +91,10 @@ def main() -> None:
 
     for folder in ("App", "Core"):
         for name in compiled[folder]:
-            build_files.append((ids.next(), file_refs[(folder, name)], name))
+            build_files.append((ids.next(), file_refs[(folder, name)], name, "Sources"))
+    resource_files = []
+    for name in ("Assets.xcassets",):
+        resource_files.append((ids.next(), file_refs[("App", name)], name, "Resources"))
 
     def file_ref(folder: str, name: str, kind: str) -> str:
         return (
@@ -110,6 +114,8 @@ def main() -> None:
     }
 
     def kind_for(name: str) -> str:
+        if name == "Assets.xcassets":
+            return "folder.assetcatalog"
         if name.endswith(".xcconfig"):
             return "text.xcconfig"
         if name.endswith(".xcconfig.example") or name.endswith(".entitlements.example"):
@@ -134,9 +140,9 @@ def main() -> None:
             file_ref_text.append(file_ref(folder, name, kind_for(name)))
 
     build_text = []
-    for build_id, ref, name in build_files:
+    for build_id, ref, name, phase in build_files + resource_files:
         build_text.append(
-            f"\t\t{build_id} /* {name} in Sources */ = {{\n"
+            f"\t\t{build_id} /* {name} in {phase} */ = {{\n"
             "\t\t\tisa = PBXBuildFile;\n"
             f"\t\t\tfileRef = {ref} /* {name} */;\n"
             "\t\t};\n"
@@ -149,10 +155,14 @@ def main() -> None:
     core_names = compiled["Core"] + uncompiled["Core"]
 
     source_lines = "".join(
-        f"\t\t\t\t{build_id} /* {name} in Sources */,\n" for build_id, _, name in build_files
+        f"\t\t\t\t{build_id} /* {name} in Sources */,\n" for build_id, _, name, _ in build_files
+    )
+    resource_lines = "".join(
+        f"\t\t\t\t{build_id} /* {name} in Resources */,\n" for build_id, _, name, _ in resource_files
     )
 
     target_settings = """
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -300,7 +310,7 @@ def main() -> None:
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			);
+{resource_lines}			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
 /* End PBXResourcesBuildPhase section */

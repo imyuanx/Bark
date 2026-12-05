@@ -2,7 +2,6 @@ import AppKit
 import Combine
 import UserNotifications
 
-@main
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = AppModel()
     private var statusMenu: StatusMenuController?
@@ -49,6 +48,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         WindowPolicy.terminateAfterLastWindowClosed(stayResident: model.stayResident)
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        _ = flag
+        windows?.showMain()
+        return true
     }
 
     private func applyDockPolicy() {

@@ -7,89 +7,97 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AC000000000000000000002F /* APNsTokenClient.swift in Sources */ = {
+		AC0000000000000000000031 /* APNsTokenClient.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000013 /* APNsTokenClient.swift */;
 		};
-		AC0000000000000000000030 /* AppDelegate.swift in Sources */ = {
+		AC0000000000000000000032 /* AppDelegate.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000014 /* AppDelegate.swift */;
 		};
-		AC0000000000000000000031 /* AppModel.swift in Sources */ = {
+		AC0000000000000000000033 /* AppModel.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000015 /* AppModel.swift */;
 		};
-		AC0000000000000000000032 /* LiveBarkRegisterTransport.swift in Sources */ = {
+		AC0000000000000000000034 /* LiveBarkRegisterTransport.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000016 /* LiveBarkRegisterTransport.swift */;
 		};
-		AC0000000000000000000033 /* MacNotificationSDKProbe.swift in Sources */ = {
+		AC0000000000000000000035 /* MacNotificationSDKProbe.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000017 /* MacNotificationSDKProbe.swift */;
 		};
-		AC0000000000000000000034 /* MainWindowView.swift in Sources */ = {
+		AC0000000000000000000036 /* main.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000018 /* MainWindowView.swift */;
+			fileRef = AC0000000000000000000018 /* main.swift */;
 		};
-		AC0000000000000000000035 /* SettingsWindowView.swift in Sources */ = {
+		AC0000000000000000000037 /* MainWindowView.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000019 /* SettingsWindowView.swift */;
+			fileRef = AC0000000000000000000019 /* MainWindowView.swift */;
 		};
-		AC0000000000000000000036 /* StatusMenuController.swift in Sources */ = {
+		AC0000000000000000000038 /* SettingsWindowView.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001A /* StatusMenuController.swift */;
+			fileRef = AC000000000000000000001A /* SettingsWindowView.swift */;
 		};
-		AC0000000000000000000037 /* WindowPresenter.swift in Sources */ = {
+		AC0000000000000000000039 /* StatusMenuController.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001B /* WindowPresenter.swift */;
+			fileRef = AC000000000000000000001B /* StatusMenuController.swift */;
 		};
-		AC0000000000000000000038 /* APNsTokenPolicy.swift in Sources */ = {
+		AC000000000000000000003A /* WindowPresenter.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001D /* APNsTokenPolicy.swift */;
+			fileRef = AC000000000000000000001C /* WindowPresenter.swift */;
 		};
-		AC0000000000000000000039 /* AddressDraft.swift in Sources */ = {
+		AC000000000000000000003B /* APNsTokenPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001E /* AddressDraft.swift */;
+			fileRef = AC000000000000000000001F /* APNsTokenPolicy.swift */;
 		};
-		AC000000000000000000003A /* AppStorageKeys.swift in Sources */ = {
+		AC000000000000000000003C /* AddressDraft.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001F /* AppStorageKeys.swift */;
+			fileRef = AC0000000000000000000020 /* AddressDraft.swift */;
 		};
-		AC000000000000000000003B /* DeliveryStages.swift in Sources */ = {
+		AC000000000000000000003D /* AppStorageKeys.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000020 /* DeliveryStages.swift */;
+			fileRef = AC0000000000000000000021 /* AppStorageKeys.swift */;
 		};
-		AC000000000000000000003C /* DockPolicy.swift in Sources */ = {
+		AC000000000000000000003E /* DeliveryStages.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000021 /* DockPolicy.swift */;
+			fileRef = AC0000000000000000000022 /* DeliveryStages.swift */;
 		};
-		AC000000000000000000003D /* KeyIsolation.swift in Sources */ = {
+		AC000000000000000000003F /* DockPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000022 /* KeyIsolation.swift */;
+			fileRef = AC0000000000000000000023 /* DockPolicy.swift */;
 		};
-		AC000000000000000000003E /* NotificationPermissionCopy.swift in Sources */ = {
+		AC0000000000000000000040 /* KeyIsolation.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000023 /* NotificationPermissionCopy.swift */;
+			fileRef = AC0000000000000000000024 /* KeyIsolation.swift */;
 		};
-		AC000000000000000000003F /* PrivacySummary.swift in Sources */ = {
+		AC0000000000000000000041 /* NotificationPermissionCopy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000024 /* PrivacySummary.swift */;
+			fileRef = AC0000000000000000000025 /* NotificationPermissionCopy.swift */;
 		};
-		AC0000000000000000000040 /* PushLink.swift in Sources */ = {
+		AC0000000000000000000042 /* PrivacySummary.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000025 /* PushLink.swift */;
+			fileRef = AC0000000000000000000026 /* PrivacySummary.swift */;
 		};
-		AC0000000000000000000041 /* RegistrationGate.swift in Sources */ = {
+		AC0000000000000000000043 /* PushLink.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000026 /* RegistrationGate.swift */;
+			fileRef = AC0000000000000000000027 /* PushLink.swift */;
 		};
-		AC0000000000000000000042 /* RegistrationPolicy.swift in Sources */ = {
+		AC0000000000000000000044 /* RegistrationGate.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000027 /* RegistrationPolicy.swift */;
+			fileRef = AC0000000000000000000028 /* RegistrationGate.swift */;
 		};
-		AC0000000000000000000043 /* WindowPolicy.swift in Sources */ = {
+		AC0000000000000000000045 /* RegistrationPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000028 /* WindowPolicy.swift */;
+			fileRef = AC0000000000000000000029 /* RegistrationPolicy.swift */;
+		};
+		AC0000000000000000000046 /* WindowPolicy.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000002A /* WindowPolicy.swift */;
+		};
+		AC0000000000000000000047 /* Assets.xcassets in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000001E /* Assets.xcassets */;
 		};
 /* End PBXBuildFile section */
 
@@ -131,139 +139,151 @@
 			path = MacNotificationSDKProbe.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000018 /* MainWindowView.swift */ = {
+		AC0000000000000000000018 /* main.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = main.swift;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000019 /* MainWindowView.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = MainWindowView.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000019 /* SettingsWindowView.swift */ = {
+		AC000000000000000000001A /* SettingsWindowView.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = SettingsWindowView.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001A /* StatusMenuController.swift */ = {
+		AC000000000000000000001B /* StatusMenuController.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = StatusMenuController.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001B /* WindowPresenter.swift */ = {
+		AC000000000000000000001C /* WindowPresenter.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = WindowPresenter.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001D /* APNsTokenPolicy.swift */ = {
+		AC000000000000000000001F /* APNsTokenPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = APNsTokenPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001E /* AddressDraft.swift */ = {
+		AC0000000000000000000020 /* AddressDraft.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AddressDraft.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001F /* AppStorageKeys.swift */ = {
+		AC0000000000000000000021 /* AppStorageKeys.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AppStorageKeys.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000020 /* DeliveryStages.swift */ = {
+		AC0000000000000000000022 /* DeliveryStages.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = DeliveryStages.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000021 /* DockPolicy.swift */ = {
+		AC0000000000000000000023 /* DockPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = DockPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000022 /* KeyIsolation.swift */ = {
+		AC0000000000000000000024 /* KeyIsolation.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = KeyIsolation.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000023 /* NotificationPermissionCopy.swift */ = {
+		AC0000000000000000000025 /* NotificationPermissionCopy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = NotificationPermissionCopy.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000024 /* PrivacySummary.swift */ = {
+		AC0000000000000000000026 /* PrivacySummary.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = PrivacySummary.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000025 /* PushLink.swift */ = {
+		AC0000000000000000000027 /* PushLink.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = PushLink.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000026 /* RegistrationGate.swift */ = {
+		AC0000000000000000000028 /* RegistrationGate.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = RegistrationGate.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000027 /* RegistrationPolicy.swift */ = {
+		AC0000000000000000000029 /* RegistrationPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = RegistrationPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000028 /* WindowPolicy.swift */ = {
+		AC000000000000000000002A /* WindowPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = WindowPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001C /* Info.plist */ = {
+		AC000000000000000000001D /* Info.plist */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.xml;
 			path = Info.plist;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000029 /* BarkHTTPShape.swift */ = {
+		AC000000000000000000001E /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000002B /* BarkHTTPShape.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = BarkHTTPShape.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002A /* Local.xcconfig.example */ = {
+		AC000000000000000000002C /* Local.xcconfig.example */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text;
 			path = Local.xcconfig.example;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002B /* Push.entitlements.example */ = {
+		AC000000000000000000002D /* Push.entitlements.example */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text;
 			path = Push.entitlements.example;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002C /* Unsigned.xcconfig */ = {
+		AC000000000000000000002E /* Unsigned.xcconfig */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.xcconfig;
 			path = Unsigned.xcconfig;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002D /* Package.swift */ = {
+		AC000000000000000000002F /* Package.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = Package.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002E /* README.md */ = {
+		AC0000000000000000000030 /* README.md */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = net.daringfireball.markdown;
 			path = README.md;
@@ -288,8 +308,8 @@
 				AC000000000000000000000E /* App */,
 				AC0000000000000000000010 /* Sources */,
 				AC0000000000000000000011 /* Signing */,
-				AC000000000000000000002D /* Package.swift */,
-				AC000000000000000000002E /* README.md */,
+				AC000000000000000000002F /* Package.swift */,
+				AC0000000000000000000030 /* README.md */,
 				AC0000000000000000000012 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -302,11 +322,13 @@
 				AC0000000000000000000015 /* AppModel.swift */,
 				AC0000000000000000000016 /* LiveBarkRegisterTransport.swift */,
 				AC0000000000000000000017 /* MacNotificationSDKProbe.swift */,
-				AC0000000000000000000018 /* MainWindowView.swift */,
-				AC0000000000000000000019 /* SettingsWindowView.swift */,
-				AC000000000000000000001A /* StatusMenuController.swift */,
-				AC000000000000000000001B /* WindowPresenter.swift */,
-				AC000000000000000000001C /* Info.plist */,
+				AC0000000000000000000018 /* main.swift */,
+				AC0000000000000000000019 /* MainWindowView.swift */,
+				AC000000000000000000001A /* SettingsWindowView.swift */,
+				AC000000000000000000001B /* StatusMenuController.swift */,
+				AC000000000000000000001C /* WindowPresenter.swift */,
+				AC000000000000000000001D /* Info.plist */,
+				AC000000000000000000001E /* Assets.xcassets */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -322,19 +344,19 @@
 		AC000000000000000000000F /* BarkMacCore */ = {
 			isa = PBXGroup;
 			children = (
-				AC000000000000000000001D /* APNsTokenPolicy.swift */,
-				AC000000000000000000001E /* AddressDraft.swift */,
-				AC000000000000000000001F /* AppStorageKeys.swift */,
-				AC0000000000000000000020 /* DeliveryStages.swift */,
-				AC0000000000000000000021 /* DockPolicy.swift */,
-				AC0000000000000000000022 /* KeyIsolation.swift */,
-				AC0000000000000000000023 /* NotificationPermissionCopy.swift */,
-				AC0000000000000000000024 /* PrivacySummary.swift */,
-				AC0000000000000000000025 /* PushLink.swift */,
-				AC0000000000000000000026 /* RegistrationGate.swift */,
-				AC0000000000000000000027 /* RegistrationPolicy.swift */,
-				AC0000000000000000000028 /* WindowPolicy.swift */,
-				AC0000000000000000000029 /* BarkHTTPShape.swift */,
+				AC000000000000000000001F /* APNsTokenPolicy.swift */,
+				AC0000000000000000000020 /* AddressDraft.swift */,
+				AC0000000000000000000021 /* AppStorageKeys.swift */,
+				AC0000000000000000000022 /* DeliveryStages.swift */,
+				AC0000000000000000000023 /* DockPolicy.swift */,
+				AC0000000000000000000024 /* KeyIsolation.swift */,
+				AC0000000000000000000025 /* NotificationPermissionCopy.swift */,
+				AC0000000000000000000026 /* PrivacySummary.swift */,
+				AC0000000000000000000027 /* PushLink.swift */,
+				AC0000000000000000000028 /* RegistrationGate.swift */,
+				AC0000000000000000000029 /* RegistrationPolicy.swift */,
+				AC000000000000000000002A /* WindowPolicy.swift */,
+				AC000000000000000000002B /* BarkHTTPShape.swift */,
 			);
 			path = BarkMacCore;
 			sourceTree = "<group>";
@@ -342,9 +364,9 @@
 		AC0000000000000000000011 /* Signing */ = {
 			isa = PBXGroup;
 			children = (
-				AC000000000000000000002A /* Local.xcconfig.example */,
-				AC000000000000000000002B /* Push.entitlements.example */,
-				AC000000000000000000002C /* Unsigned.xcconfig */,
+				AC000000000000000000002C /* Local.xcconfig.example */,
+				AC000000000000000000002D /* Push.entitlements.example */,
+				AC000000000000000000002E /* Unsigned.xcconfig */,
 			);
 			path = Signing;
 			sourceTree = "<group>";
@@ -415,6 +437,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AC0000000000000000000047 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -425,27 +448,28 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AC000000000000000000002F /* APNsTokenClient.swift in Sources */,
-				AC0000000000000000000030 /* AppDelegate.swift in Sources */,
-				AC0000000000000000000031 /* AppModel.swift in Sources */,
-				AC0000000000000000000032 /* LiveBarkRegisterTransport.swift in Sources */,
-				AC0000000000000000000033 /* MacNotificationSDKProbe.swift in Sources */,
-				AC0000000000000000000034 /* MainWindowView.swift in Sources */,
-				AC0000000000000000000035 /* SettingsWindowView.swift in Sources */,
-				AC0000000000000000000036 /* StatusMenuController.swift in Sources */,
-				AC0000000000000000000037 /* WindowPresenter.swift in Sources */,
-				AC0000000000000000000038 /* APNsTokenPolicy.swift in Sources */,
-				AC0000000000000000000039 /* AddressDraft.swift in Sources */,
-				AC000000000000000000003A /* AppStorageKeys.swift in Sources */,
-				AC000000000000000000003B /* DeliveryStages.swift in Sources */,
-				AC000000000000000000003C /* DockPolicy.swift in Sources */,
-				AC000000000000000000003D /* KeyIsolation.swift in Sources */,
-				AC000000000000000000003E /* NotificationPermissionCopy.swift in Sources */,
-				AC000000000000000000003F /* PrivacySummary.swift in Sources */,
-				AC0000000000000000000040 /* PushLink.swift in Sources */,
-				AC0000000000000000000041 /* RegistrationGate.swift in Sources */,
-				AC0000000000000000000042 /* RegistrationPolicy.swift in Sources */,
-				AC0000000000000000000043 /* WindowPolicy.swift in Sources */,
+				AC0000000000000000000031 /* APNsTokenClient.swift in Sources */,
+				AC0000000000000000000032 /* AppDelegate.swift in Sources */,
+				AC0000000000000000000033 /* AppModel.swift in Sources */,
+				AC0000000000000000000034 /* LiveBarkRegisterTransport.swift in Sources */,
+				AC0000000000000000000035 /* MacNotificationSDKProbe.swift in Sources */,
+				AC0000000000000000000036 /* main.swift in Sources */,
+				AC0000000000000000000037 /* MainWindowView.swift in Sources */,
+				AC0000000000000000000038 /* SettingsWindowView.swift in Sources */,
+				AC0000000000000000000039 /* StatusMenuController.swift in Sources */,
+				AC000000000000000000003A /* WindowPresenter.swift in Sources */,
+				AC000000000000000000003B /* APNsTokenPolicy.swift in Sources */,
+				AC000000000000000000003C /* AddressDraft.swift in Sources */,
+				AC000000000000000000003D /* AppStorageKeys.swift in Sources */,
+				AC000000000000000000003E /* DeliveryStages.swift in Sources */,
+				AC000000000000000000003F /* DockPolicy.swift in Sources */,
+				AC0000000000000000000040 /* KeyIsolation.swift in Sources */,
+				AC0000000000000000000041 /* NotificationPermissionCopy.swift in Sources */,
+				AC0000000000000000000042 /* PrivacySummary.swift in Sources */,
+				AC0000000000000000000043 /* PushLink.swift in Sources */,
+				AC0000000000000000000044 /* RegistrationGate.swift in Sources */,
+				AC0000000000000000000045 /* RegistrationPolicy.swift in Sources */,
+				AC0000000000000000000046 /* WindowPolicy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -487,9 +511,10 @@
 		};
 		AC0000000000000000000009 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AC000000000000000000002C /* Unsigned.xcconfig */;
+			baseConfigurationReference = AC000000000000000000002E /* Unsigned.xcconfig */;
 			buildSettings = {
 
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -508,9 +533,10 @@
 		};
 		AC000000000000000000000A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AC000000000000000000002C /* Unsigned.xcconfig */;
+			baseConfigurationReference = AC000000000000000000002E /* Unsigned.xcconfig */;
 			buildSettings = {
 
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = NO;

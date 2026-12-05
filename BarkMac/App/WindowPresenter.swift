@@ -31,7 +31,7 @@ final class WindowPresenter {
             backing: .buffered,
             defer: false
         )
-        window.title = "Bark"
+        window.title = "Bark Mac"
         window.contentView = NSHostingView(
             rootView: MainWindowView(model: model, requestPermission: requestPermission, openSettings: { [weak self] in
                 self?.showSettings()
