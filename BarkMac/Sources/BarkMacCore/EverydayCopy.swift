@@ -2,7 +2,6 @@ import Foundation
 
 /// Short strings for the window and menu. Diagnostic stage lines stay elsewhere.
 enum EverydayCopy {
-    static let purpose = "把通知送到这台 Mac。"
     static let noKey = "还没有设备密钥"
     static let keyNeedsServer = "已有设备密钥。换一个可用的服务器后即可复制链接。"
     static let noMessages = "还没有消息"
@@ -25,6 +24,7 @@ enum EverydayCopy {
     static let linkField = "推送链接"
     static let notificationField = "通知"
     static let historyField = "最近消息"
+    static let settingsTab = "设置"
 
     static func serverNotice(for address: String) -> String? {
         guard RegistrationPolicy.decision(forAddress: address).block == .officialServer else {

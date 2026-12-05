@@ -219,7 +219,9 @@ final class PolicyTests: XCTestCase {
 
     func testEverydayCopyStaysPlain() {
         let samples = [
-            EverydayCopy.purpose,
+            EverydayCopy.notificationField,
+            EverydayCopy.serverField,
+            EverydayCopy.settingsTab,
             EverydayCopy.noKey,
             EverydayCopy.keyNeedsServer,
             EverydayCopy.noMessages,

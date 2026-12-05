@@ -19,7 +19,7 @@ final class WindowPresenter {
 
     private func makeMain() -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 640),
+            contentRect: NSRect(x: 0, y: 0, width: 440, height: 340),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
@@ -31,9 +31,9 @@ final class WindowPresenter {
         )
         window.isReleasedWhenClosed = false
         window.center()
-        window.minSize = NSSize(width: 380, height: 480)
-        window.maxSize = NSSize(width: 480, height: 900)
-        window.setFrameAutosaveName("BarkMacWindow")
+        window.minSize = NSSize(width: 420, height: 280)
+        window.maxSize = NSSize(width: 480, height: 380)
+        window.setFrameAutosaveName("BarkMacTabs")
         return window
     }
 

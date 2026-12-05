@@ -22,11 +22,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     func install() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
-            let image = NSImage(systemSymbolName: "bell.fill", accessibilityDescription: "Bark Mac")
+            // Black silhouette of the Bark mark. Template rendering adapts to the menu bar.
+            let image = NSImage(named: "MenuBarIcon")
             image?.isTemplate = true
             button.image = image
+            button.imagePosition = .imageOnly
             button.toolTip = "Bark Mac"
             button.setAccessibilityLabel("Bark 菜单")
         }
