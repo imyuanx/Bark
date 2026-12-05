@@ -12,24 +12,61 @@ final class PreferenceTabs: ObservableObject {
     @Published var tab: Tab = .notifications
 }
 
-/// One capsule track. The selected segment is inset and uses radius
-/// `height / 2`, so the first and last selections share the track's end caps.
-/// Labels stay the system label color. The selection is not the accent color.
+private final class NoDragView: NSView {
+    override var mouseDownCanMoveWindow: Bool { false }
+}
+
+private final class NoDragLabel: NSTextField {
+    override var mouseDownCanMoveWindow: Bool { false }
+}
+
+/// Selected segment. The titlebar is already Liquid Glass; this view is the
+/// clicked item, not a flat fill on top of it. `cornerRadius == height / 2`
+/// makes the first and last caps semicircles.
+@available(macOS 26.0, *)
+private final class NoDragGlassEffectView: NSGlassEffectView {
+    override var mouseDownCanMoveWindow: Bool { false }
+}
+
+/// Capsule tab control. The selected segment is an `NSGlassEffectView` whose
+/// content is the label. There is no painted track.
 private final class CapsuleTabControl: NSView {
     static let segmentWidth: CGFloat = 76
     static let barHeight: CGFloat = 28
-    private static let inset: CGFloat = 2
 
     let titles: [String]
     var selectedIndex = 0 {
-        didSet { needsDisplay = true }
+        didSet { needsLayout = true }
     }
     var onSelect: ((Int) -> Void)?
 
+    private let labels: [NoDragLabel]
+    private let glassContent = NoDragView()
+    private var selectionGlass: NSView?
+    private var didInstallGlass = false
+    private var glassLeading: NSLayoutConstraint?
+
     init(titles: [String]) {
         self.titles = titles
-        let width = Self.segmentWidth * CGFloat(titles.count)
+        self.labels = titles.map { title in
+            let label = NoDragLabel(frame: .zero)
+            label.stringValue = title
+            label.alignment = .center
+            label.font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+            label.textColor = .labelColor
+            label.isBezeled = false
+            label.isBordered = false
+            label.isEditable = false
+            label.isSelectable = false
+            label.drawsBackground = false
+            label.lineBreakMode = .byClipping
+            return label
+        }
+        let width = Self.segmentWidth * CGFloat(max(titles.count, 1))
         super.init(frame: NSRect(x: 0, y: 0, width: width, height: Self.barHeight))
+        for label in labels {
+            addSubview(label)
+        }
     }
 
     @available(*, unavailable)
@@ -37,69 +74,48 @@ private final class CapsuleTabControl: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override var mouseDownCanMoveWindow: Bool { false }
+
     override var intrinsicContentSize: NSSize {
         NSSize(width: Self.segmentWidth * CGFloat(max(titles.count, 1)), height: Self.barHeight)
     }
 
     override var isFlipped: Bool { true }
 
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        needsDisplay = true
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let local = convert(point, from: superview)
+        return bounds.contains(local) ? self : nil
     }
 
-    override func draw(_ dirtyRect: NSRect) {
-        let track = bounds
-        let trackRadius = track.height / 2
-        NSColor.labelColor.withAlphaComponent(0.10).setFill()
-        NSBezierPath(roundedRect: track, xRadius: trackRadius, yRadius: trackRadius).fill()
-
-        let inner = track.insetBy(dx: Self.inset, dy: Self.inset)
-        let count = max(titles.count, 1)
-        let segmentWidth = inner.width / CGFloat(count)
-        let selection = NSRect(
-            x: inner.minX + segmentWidth * CGFloat(selectedIndex),
-            y: inner.minY,
-            width: segmentWidth,
-            height: inner.height
-        )
-        // Radius equals half the selection height, which is the track radius minus
-        // the inset. End segments therefore follow the capsule instead of sitting
-        // inside it with square corners.
-        let selectionRadius = selection.height / 2
-        NSGraphicsContext.saveGraphicsState()
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor.black.withAlphaComponent(0.16)
-        shadow.shadowOffset = NSSize(width: 0, height: 0.5)
-        shadow.shadowBlurRadius = 0.5
-        shadow.set()
-        NSColor.controlBackgroundColor.setFill()
-        NSBezierPath(roundedRect: selection, xRadius: selectionRadius, yRadius: selectionRadius).fill()
-        NSGraphicsContext.restoreGraphicsState()
-
-        let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: NSColor.labelColor,
-            .paragraphStyle: paragraph
-        ]
-        for (index, title) in titles.enumerated() {
-            let rect = NSRect(
-                x: inner.minX + segmentWidth * CGFloat(index),
-                y: inner.minY,
-                width: segmentWidth,
-                height: inner.height
-            )
-            let textSize = (title as NSString).size(withAttributes: attributes)
-            let textRect = NSRect(
-                x: rect.minX,
-                y: rect.midY - textSize.height / 2,
-                width: rect.width,
-                height: textSize.height
-            )
-            (title as NSString).draw(in: textRect, withAttributes: attributes)
+    override func layout() {
+        super.layout()
+        installGlassIfNeeded()
+        let rect = segmentRect(selectedIndex)
+        if #available(macOS 26.0, *), let glass = selectionGlass as? NSGlassEffectView {
+            glass.cornerRadius = rect.height / 2
+            glassLeading?.constant = rect.minX
+            if glass.contentView !== glassContent {
+                glass.contentView = glassContent
+            }
+        } else if let glass = selectionGlass {
+            glass.frame = rect
+            glass.layer?.cornerRadius = rect.height / 2
+        }
+        for (index, label) in labels.enumerated() {
+            let segment = segmentRect(index)
+            if index == selectedIndex, let glass = selectionGlass, glassContent.superview != nil {
+                if label.superview !== glassContent {
+                    label.removeFromSuperview()
+                    glassContent.addSubview(label)
+                }
+                label.frame = CGRect(x: 0, y: 0, width: Self.segmentWidth, height: Self.barHeight)
+            } else {
+                if label.superview !== self {
+                    label.removeFromSuperview()
+                    addSubview(label)
+                }
+                label.frame = segment
+            }
         }
     }
 
@@ -109,6 +125,41 @@ private final class CapsuleTabControl: NSView {
 
     override func mouseDragged(with event: NSEvent) {
         select(at: convert(event.locationInWindow, from: nil))
+    }
+
+    private func installGlassIfNeeded() {
+        guard !didInstallGlass else { return }
+        didInstallGlass = true
+        if #available(macOS 26.0, *) {
+            let glass = NoDragGlassEffectView()
+            glass.style = .regular
+            glassContent.translatesAutoresizingMaskIntoConstraints = false
+            glass.contentView = glassContent
+            glass.translatesAutoresizingMaskIntoConstraints = false
+            glassContent.widthAnchor.constraint(equalToConstant: Self.segmentWidth).isActive = true
+            glassContent.heightAnchor.constraint(equalToConstant: Self.barHeight).isActive = true
+            selectionGlass = glass
+            addSubview(glass, positioned: .below, relativeTo: labels.first)
+            let leading = glass.leadingAnchor.constraint(equalTo: leadingAnchor)
+            leading.isActive = true
+            glass.centerYAnchor.constraint(equalTo: centerYAnchor).isActive = true
+            glassLeading = leading
+        } else {
+            let effect = NSVisualEffectView()
+            effect.material = .hudWindow
+            effect.blendingMode = .withinWindow
+            effect.state = .followsWindowActiveState
+            effect.wantsLayer = true
+            effect.layer?.masksToBounds = true
+            selectionGlass = effect
+            addSubview(effect, positioned: .below, relativeTo: labels.first)
+        }
+    }
+
+    private func segmentRect(_ index: Int) -> NSRect {
+        let count = max(titles.count, 1)
+        let width = bounds.width / CGFloat(count)
+        return NSRect(x: width * CGFloat(index), y: 0, width: width, height: bounds.height)
     }
 
     private func select(at point: NSPoint) {

@@ -2,11 +2,11 @@
 
 原生 macOS 菜单栏首版，和 iOS / watchOS 工程分开。默认不签名、不注册、不发送推送。
 
-English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. The window is a short preference pane. Its toolbar is one capsule with four labels — 通知, 服务器, 设置, and 高级. The selected segment is a gray knob whose end caps follow the capsule, and the label stays the normal text color. The menu-bar icon keeps the Bark mark's proportions at about 40×14 points. Closing the last window leaves the app running unless you turn that off. The Dock icon can be hidden only while the menu-bar icon exists. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
+English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. The window is a short preference pane. Its toolbar is one capsule with four labels — 通知, 服务器, 设置, and 高级. The selected segment is a Liquid Glass capsule whose end caps follow that shape, and the label stays the normal text color. The menu-bar icon keeps the Bark mark's proportions at about 28×10 points. Closing the last window leaves the app running unless you turn that off. The Dock icon can be hidden only while the menu-bar icon exists. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
 
 ## 首版有什么
 
-- 菜单栏图标一直在，按标记原来的宽高比，大约 40×14 点，不用红色方标。菜单只有一行状态、打开窗口、复制推送链接和退出。
+- 菜单栏图标一直在，按标记原来的宽高比，大约 28×10 点，不用红色方标。菜单只有一行状态、打开窗口、复制推送链接和退出。
 - 复制推送链接只有在本应用自己的 key 非空、并且地址可用时才可点。菜单标题里不放 key。
 - 关闭最后一扇窗口后默认继续运行。同一个窗口里可以改成关闭窗口即退出。
 - Dock 图标默认显示，可以关掉。关掉之后激活策略是辅助程序（没有 Dock 图标），菜单栏图标仍能打开窗口。菜单栏图标若没有创建出来，会把 Dock 图标改回显示。
