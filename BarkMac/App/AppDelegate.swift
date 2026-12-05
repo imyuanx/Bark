@@ -27,9 +27,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.statusMenu?.rebuild()
             }
         }
+        installMainMenu()
         applyDockPolicy()
         refreshPermission()
         windows?.showMain()
+    }
+
+    /// There is no storyboard menu, so Command-W is not wired unless we add it.
+    /// `performClose` closes the window and does not quit while the app stays resident.
+    private func installMainMenu() {
+        let main = NSMenu()
+        let appItem = NSMenuItem()
+        main.addItem(appItem)
+        appItem.submenu = NSMenu(title: "Bark Mac")
+
+        let fileItem = NSMenuItem()
+        main.addItem(fileItem)
+        let fileMenu = NSMenu(title: "文件")
+        let closeItem = NSMenuItem(
+            title: "关闭窗口",
+            action: #selector(NSWindow.performClose(_:)),
+            keyEquivalent: "w"
+        )
+        closeItem.keyEquivalentModifierMask = [.command]
+        fileMenu.addItem(closeItem)
+        fileItem.submenu = fileMenu
+        NSApp.mainMenu = main
     }
 
     func application(

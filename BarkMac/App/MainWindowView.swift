@@ -52,7 +52,7 @@ struct MainWindowView: View {
     private var serverForm: some View {
         Form {
             Section {
-                TextField("https://", text: $model.addressDraft)
+                TextField("", text: $model.addressDraft, prompt: Text(EverydayCopy.addressPlaceholder))
                     .onSubmit { model.saveDraft() }
                 HStack(spacing: 8) {
                     Button(EverydayCopy.save) { model.saveDraft() }

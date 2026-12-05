@@ -33,6 +33,14 @@ final class PolicyTests: XCTestCase {
         XCTAssertEqual(AddressDraft.evaluate("  "), .cleared)
         XCTAssertEqual(AddressDraft.evaluate("https://bark.example/"), .saved("https://bark.example"))
         XCTAssertEqual(AddressDraft.evaluate("https://api.day.app"), .saved("https://api.day.app"))
+        XCTAssertEqual(AddressDraft.evaluate("bark.yuanx.me"), .saved("https://bark.yuanx.me"))
+        XCTAssertEqual(AddressDraft.evaluate("  bark.example.com/ "), .saved("https://bark.example.com"))
+        XCTAssertEqual(AddressDraft.evaluate("http://bark.example"), .saved("http://bark.example"))
+        XCTAssertEqual(AddressDraft.evaluate("api.day.app"), .saved("https://api.day.app"))
+        XCTAssertEqual(
+            RegistrationPolicy.decision(forAddress: "https://api.day.app").block,
+            .officialServer
+        )
         if case let .rejected(message) = AddressDraft.evaluate("file:///tmp/bark") {
             XCTAssertTrue(message.contains("主机名"))
             XCTAssertFalse(message.contains("已连接"))
@@ -220,6 +228,7 @@ final class PolicyTests: XCTestCase {
     func testEverydayCopyStaysPlain() {
         let samples = [
             EverydayCopy.notificationField,
+            EverydayCopy.addressPlaceholder,
             EverydayCopy.serverField,
             EverydayCopy.settingsTab,
             EverydayCopy.noKey,

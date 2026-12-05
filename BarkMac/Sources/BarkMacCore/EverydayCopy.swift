@@ -20,6 +20,7 @@ enum EverydayCopy {
     static let advanced = "高级"
     static let openWindow = "打开窗口"
     static let quit = "退出"
+    static let addressPlaceholder = "bark.example.com"
     static let serverField = "服务器"
     static let linkField = "推送链接"
     static let notificationField = "通知"

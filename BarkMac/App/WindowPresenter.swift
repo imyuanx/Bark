@@ -16,6 +16,24 @@ private final class NoDragView: NSView {
     override var mouseDownCanMoveWindow: Bool { false }
 }
 
+private final class CenteredTextFieldCell: NSTextFieldCell {
+    override func titleRect(forBounds rect: NSRect) -> NSRect {
+        verticallyCentered(super.titleRect(forBounds: rect))
+    }
+
+    override func drawingRect(forBounds rect: NSRect) -> NSRect {
+        verticallyCentered(super.drawingRect(forBounds: rect))
+    }
+
+    private func verticallyCentered(_ rect: NSRect) -> NSRect {
+        let font = self.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        let textHeight = font.boundingRectForFont.height
+        let delta = (rect.height - textHeight) / 2
+        guard delta > 0 else { return rect }
+        return NSRect(x: rect.minX, y: rect.minY + floor(delta), width: rect.width, height: ceil(textHeight))
+    }
+}
+
 private final class NoDragLabel: NSTextField {
     override var mouseDownCanMoveWindow: Bool { false }
 }
@@ -60,17 +78,23 @@ private final class CapsuleTabControl: NSView {
     init(titles: [String]) {
         self.titles = titles
         self.labels = titles.map { title in
+            let cell = CenteredTextFieldCell(textCell: title)
+            cell.alignment = .center
+            cell.font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+            cell.textColor = .labelColor
+            cell.isBordered = false
+            cell.isBezeled = false
+            cell.drawsBackground = false
+            cell.lineBreakMode = .byClipping
             let label = NoDragLabel(frame: .zero)
+            label.cell = cell
             label.stringValue = title
             label.alignment = .center
-            label.font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
-            label.textColor = .labelColor
             label.isBezeled = false
             label.isBordered = false
             label.isEditable = false
             label.isSelectable = false
             label.drawsBackground = false
-            label.lineBreakMode = .byClipping
             return label
         }
         let width = Self.segmentWidth * CGFloat(max(titles.count, 1))
@@ -152,13 +176,11 @@ private final class CapsuleTabControl: NSView {
         if #available(macOS 26.0, *), let glass = glass as? NoDragGlassEffectView {
             glass.placedFrame = rect
             glass.cornerRadius = rect.height / 2
-            glass.layer?.masksToBounds = true
             if glass.contentView !== glassContent {
                 glass.contentView = glassContent
             }
         } else {
             glass.layer?.cornerRadius = rect.height / 2
-            glass.layer?.masksToBounds = true
         }
     }
 
