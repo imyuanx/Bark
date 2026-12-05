@@ -22,11 +22,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     func install() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
-            // Black silhouette of the Bark mark. Template rendering adapts to the menu bar.
+            // 18×18pt template. The wide mark is fitted inside the square so the item matches other extras.
             let image = NSImage(named: "MenuBarIcon")
             image?.isTemplate = true
+            image?.size = NSSize(width: 18, height: 18)
             button.image = image
             button.imagePosition = .imageOnly
             button.toolTip = "Bark Mac"

@@ -1,47 +1,28 @@
 import AppKit
 import SwiftUI
 
-private enum PreferenceTab: Hashable {
-    case notifications
-    case server
-    case settings
-}
-
 struct MainWindowView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var tabs: PreferenceTabs
     let requestPermission: () -> Void
-    @State private var tab = PreferenceTab.notifications
     @State private var copied = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            Picker(selection: $tab, label: Text(EverydayCopy.settingsTab)) {
-                Text(EverydayCopy.notificationField).tag(PreferenceTab.notifications)
-                Text(EverydayCopy.serverField).tag(PreferenceTab.server)
-                Text(EverydayCopy.settingsTab).tag(PreferenceTab.settings)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
-            .padding(.bottom, 8)
-
-            Divider()
-
-            Group {
-                switch tab {
-                case .notifications:
-                    notificationsForm
-                case .server:
-                    serverForm
-                case .settings:
-                    ScrollView {
-                        settingsForm
-                    }
+        Group {
+            switch tabs.tab {
+            case .notifications:
+                notificationsForm
+            case .server:
+                serverForm
+            case .settings:
+                settingsForm
+            case .advanced:
+                ScrollView {
+                    advancedForm
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
@@ -123,32 +104,35 @@ struct MainWindowView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+        .macGroupedForm()
+    }
+
+    private var advancedForm: some View {
+        Form {
             Section {
-                DisclosureGroup(EverydayCopy.advanced) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(EverydayCopy.advancedHint)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        advancedToggle("已为这个应用打开推送", get: { model.signingAcknowledged }, set: model.setSigningAcknowledged)
-                        advancedToggle("允许获取推送令牌", get: { model.userEnabledAPNs }, set: model.setUserEnabledAPNs)
-                        advancedToggle("确认服务器接受 Mac", get: { model.backendMarkedCompatible }, set: model.setBackendMarkedCompatible)
-                        advancedToggle("允许向这台服务器注册", get: { model.userEnabledBackend }, set: model.setUserEnabledBackend)
-                        HStack(spacing: 8) {
-                            Button("获取令牌") { model.requestAPNsToken() }
-                            Button("注册") { model.runBackendRegistration() }
-                            Spacer(minLength: 0)
-                        }
-                        VStack(alignment: .leading, spacing: 8) {
-                            diagnostic(model.stages.permissionLine)
-                            diagnostic(model.stages.apnsLine)
-                            diagnostic(model.stages.backendLine)
-                            diagnostic(model.stages.deliveryLine)
-                            diagnostic(model.registration.statusLine)
-                            diagnostic(MacNotificationSDKProbe.summary)
-                        }
-                    }
-                    .padding(.top, 8)
+                Text(EverydayCopy.advancedHint)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                advancedToggle("已为这个应用打开推送", get: { model.signingAcknowledged }, set: model.setSigningAcknowledged)
+                advancedToggle("允许获取推送令牌", get: { model.userEnabledAPNs }, set: model.setUserEnabledAPNs)
+                advancedToggle("确认服务器接受 Mac", get: { model.backendMarkedCompatible }, set: model.setBackendMarkedCompatible)
+                advancedToggle("允许向这台服务器注册", get: { model.userEnabledBackend }, set: model.setUserEnabledBackend)
+                HStack(spacing: 8) {
+                    Button("获取令牌") { model.requestAPNsToken() }
+                    Button("注册") { model.runBackendRegistration() }
+                    Spacer(minLength: 0)
+                }
+            }
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    diagnostic(model.stages.permissionLine)
+                    diagnostic(model.stages.apnsLine)
+                    diagnostic(model.stages.backendLine)
+                    diagnostic(model.stages.deliveryLine)
+                    diagnostic(model.registration.statusLine)
+                    diagnostic(MacNotificationSDKProbe.summary)
                 }
             }
         }
