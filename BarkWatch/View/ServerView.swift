@@ -49,28 +49,26 @@ struct ServerView: View {
                     }
                 }
                 .disabled(!hasKey || model.servers.isSending)
-
-                if let result = model.servers.testResult {
-                    switch result {
-                    case .sent:
-                        Text("testPushSent")
-                            .font(.caption2)
-                            .foregroundStyle(.green)
-                    case .failed(let message):
-                        Text(verbatim: message)
-                            .font(.caption2)
-                            .foregroundStyle(.red)
-                    }
+                .alert(
+                    {
+                        switch model.servers.testResult {
+                        case .some(.sent), .none:
+                            return Text("testPushSent")
+                        case .some(.failed(let message)):
+                            return Text(verbatim: message)
+                        }
+                    }(),
+                    isPresented: Binding(
+                        get: { model.servers.testResult != nil },
+                        set: { if !$0 { model.servers.resetTestResult() } }
+                    )
+                ) {
+                    Button("confirm", role: .cancel) {}
                 }
 
-                Button {
-                    if let server { model.servers.copyToIPhone(server: server) }
-                } label: {
-                    Label("copyToIPhone", systemImage: "doc.on.doc")
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                if let server {
+                    CopyToIPhoneButton(server: server)
                 }
-                .disabled(!hasKey)
             }
 
             Section {
@@ -85,7 +83,7 @@ struct ServerView: View {
                 NavigationLink {
                     EncryptionView()
                 } label: {
-                    Label("encryptionSettings", systemImage: "key.fill")
+                    Label("encryptionSettings", systemImage: "key")
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                 }
@@ -94,15 +92,6 @@ struct ServerView: View {
         .onAppear {
             model.servers.reload()
             model.servers.resetTestResult()
-        }
-        .alert(
-            model.servers.copyToIPhoneSucceeded == true ? "copyToIPhoneSent" : "syncFromIPhoneFailed",
-            isPresented: Binding(
-                get: { model.servers.copyToIPhoneSucceeded != nil },
-                set: { if !$0 { model.servers.copyToIPhoneSucceeded = nil } }
-            )
-        ) {
-            Button("confirm", role: .cancel) {}
         }
     }
 
