@@ -12,85 +12,139 @@ final class PreferenceTabs: ObservableObject {
     @Published var tab: Tab = .notifications
 }
 
-/// One tab. Every segment, including the first and the last, uses this same
-/// corner radius. There is no outer capsule with a different selection shape.
-private final class TabSegmentButton: NSButton {
-    static let cornerRadius: CGFloat = 8
+/// One capsule track. The selected segment is inset and uses radius
+/// `height / 2`, so the first and last selections share the track's end caps.
+/// Labels stay the system label color. The selection is not the accent color.
+private final class CapsuleTabControl: NSView {
+    static let segmentWidth: CGFloat = 76
+    static let barHeight: CGFloat = 28
+    private static let inset: CGFloat = 2
 
-    var isTabSelected = false {
-        didSet { updateChrome() }
+    let titles: [String]
+    var selectedIndex = 0 {
+        didSet { needsDisplay = true }
+    }
+    var onSelect: ((Int) -> Void)?
+
+    init(titles: [String]) {
+        self.titles = titles
+        let width = Self.segmentWidth * CGFloat(titles.count)
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: Self.barHeight))
     }
 
-    override func highlight(_ flag: Bool) {}
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: Self.segmentWidth * CGFloat(max(titles.count, 1)), height: Self.barHeight)
+    }
+
+    override var isFlipped: Bool { true }
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        updateChrome()
+        needsDisplay = true
     }
 
-    func updateChrome() {
-        wantsLayer = true
-        layer?.cornerRadius = Self.cornerRadius
-        layer?.cornerCurve = .continuous
-        layer?.masksToBounds = true
-        let titleColor: NSColor
-        if isTabSelected {
-            layer?.backgroundColor = NSColor.controlAccentColor.cgColor
-            titleColor = .white
-        } else {
-            layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.08).cgColor
-            titleColor = .labelColor
-        }
-        attributedTitle = NSAttributedString(
-            string: title,
-            attributes: [
-                .foregroundColor: titleColor,
-                .font: NSFont.systemFont(ofSize: NSFont.systemFontSize)
-            ]
+    override func draw(_ dirtyRect: NSRect) {
+        let track = bounds
+        let trackRadius = track.height / 2
+        NSColor.labelColor.withAlphaComponent(0.10).setFill()
+        NSBezierPath(roundedRect: track, xRadius: trackRadius, yRadius: trackRadius).fill()
+
+        let inner = track.insetBy(dx: Self.inset, dy: Self.inset)
+        let count = max(titles.count, 1)
+        let segmentWidth = inner.width / CGFloat(count)
+        let selection = NSRect(
+            x: inner.minX + segmentWidth * CGFloat(selectedIndex),
+            y: inner.minY,
+            width: segmentWidth,
+            height: inner.height
         )
+        // Radius equals half the selection height, which is the track radius minus
+        // the inset. End segments therefore follow the capsule instead of sitting
+        // inside it with square corners.
+        let selectionRadius = selection.height / 2
+        NSGraphicsContext.saveGraphicsState()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.16)
+        shadow.shadowOffset = NSSize(width: 0, height: 0.5)
+        shadow.shadowBlurRadius = 0.5
+        shadow.set()
+        NSColor.controlBackgroundColor.setFill()
+        NSBezierPath(roundedRect: selection, xRadius: selectionRadius, yRadius: selectionRadius).fill()
+        NSGraphicsContext.restoreGraphicsState()
+
+        let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: NSColor.labelColor,
+            .paragraphStyle: paragraph
+        ]
+        for (index, title) in titles.enumerated() {
+            let rect = NSRect(
+                x: inner.minX + segmentWidth * CGFloat(index),
+                y: inner.minY,
+                width: segmentWidth,
+                height: inner.height
+            )
+            let textSize = (title as NSString).size(withAttributes: attributes)
+            let textRect = NSRect(
+                x: rect.minX,
+                y: rect.midY - textSize.height / 2,
+                width: rect.width,
+                height: textSize.height
+            )
+            (title as NSString).draw(in: textRect, withAttributes: attributes)
+        }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        select(at: convert(event.locationInWindow, from: nil))
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        select(at: convert(event.locationInWindow, from: nil))
+    }
+
+    private func select(at point: NSPoint) {
+        guard !titles.isEmpty, bounds.contains(point) else {
+            return
+        }
+        let index = min(titles.count - 1, max(0, Int(point.x / bounds.width * CGFloat(titles.count))))
+        guard index != selectedIndex else {
+            return
+        }
+        selectedIndex = index
+        onSelect?(index)
     }
 }
 
-/// Separate rounded tabs in the preferences toolbar. Not an NSSegmentedControl:
-/// current macOS redraws `.separated` as one capsule whose selection corners
-/// stay square.
+/// One capsule in the preferences toolbar. Not NSSegmentedControl: macOS 26
+/// draws that control's selection with tighter corners than the track.
 final class PreferenceToolbar: NSObject, NSToolbarDelegate {
     static let itemIdentifier = NSToolbarItem.Identifier("BarkMacTabs")
-    private static let segmentSize = NSSize(width: 76, height: 28)
-    private static let segmentGap: CGFloat = 6
 
     let tabs: PreferenceTabs
-    private let control: NSStackView
+    private let control: CapsuleTabControl
 
     init(tabs: PreferenceTabs) {
         self.tabs = tabs
-        let titles = [
+        let control = CapsuleTabControl(titles: [
             EverydayCopy.notificationField,
             EverydayCopy.serverField,
             EverydayCopy.settingsTab,
             EverydayCopy.advanced
-        ]
-        let width = Self.segmentSize.width * CGFloat(titles.count) + Self.segmentGap * CGFloat(titles.count - 1)
-        let control = NSStackView(frame: NSRect(x: 0, y: 0, width: width, height: Self.segmentSize.height))
+        ])
         self.control = control
         super.init()
-        control.orientation = .horizontal
-        control.spacing = Self.segmentGap
-        control.alignment = .centerY
-        control.distribution = .fill
-        for (index, title) in titles.enumerated() {
-            let button = TabSegmentButton(title: title, target: self, action: #selector(selectTab(_:)))
-            button.tag = index
-            button.isBordered = false
-            button.focusRingType = .none
-            button.setButtonType(.momentaryPushIn)
-            button.bezelStyle = .inline
-            button.translatesAutoresizingMaskIntoConstraints = false
-            button.widthAnchor.constraint(equalToConstant: Self.segmentSize.width).isActive = true
-            button.heightAnchor.constraint(equalToConstant: Self.segmentSize.height).isActive = true
-            control.addArrangedSubview(button)
+        control.onSelect = { [weak self] index in
+            self?.tabs.tab = PreferenceTabs.Tab(rawValue: index) ?? .notifications
         }
-        select(index: PreferenceTabs.Tab.notifications.rawValue)
     }
 
     func install(on window: NSWindow) {
@@ -126,8 +180,7 @@ final class PreferenceToolbar: NSObject, NSToolbarDelegate {
             return nil
         }
         let item = NSToolbarItem(itemIdentifier: itemIdentifier)
-        control.layoutSubtreeIfNeeded()
-        let size = control.fittingSize
+        let size = control.intrinsicContentSize
         control.frame = NSRect(origin: .zero, size: size)
         item.view = control
         item.minSize = size
@@ -143,17 +196,6 @@ final class PreferenceToolbar: NSObject, NSToolbarDelegate {
         [Self.itemIdentifier]
     }
 
-    private func select(index: Int) {
-        for case let button as TabSegmentButton in control.arrangedSubviews {
-            button.isTabSelected = button.tag == index
-            button.updateChrome()
-        }
-    }
-
-    @objc private func selectTab(_ sender: NSButton) {
-        select(index: sender.tag)
-        tabs.tab = PreferenceTabs.Tab(rawValue: sender.tag) ?? .notifications
-    }
 }
 
 final class WindowPresenter {

@@ -22,12 +22,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     func install() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
-            // 18×18pt template. The mark itself is drawn at 16×16pt, not letterboxed into a thin strip.
+            // Native ~2.83:1 template, about 40×14 pt. Not square and not stretched.
             let image = NSImage(named: "MenuBarIcon")
             image?.isTemplate = true
-            image?.size = NSSize(width: 18, height: 18)
             button.imageScaling = .scaleProportionallyDown
             button.image = image
             button.imagePosition = .imageOnly
