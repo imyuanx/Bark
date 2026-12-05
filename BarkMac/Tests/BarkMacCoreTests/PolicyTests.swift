@@ -34,6 +34,10 @@ final class PolicyTests: XCTestCase {
         XCTAssertEqual(AddressDraft.evaluate("https://bark.example/"), .saved("https://bark.example"))
         XCTAssertEqual(AddressDraft.evaluate("https://api.day.app"), .saved("https://api.day.app"))
         XCTAssertEqual(AddressDraft.evaluate("bark.yuanx.me"), .saved("https://bark.yuanx.me"))
+        if case .rejected = AddressDraft.evaluate("notaurl") {
+        } else {
+            XCTFail("a single word is not a host")
+        }
         XCTAssertEqual(AddressDraft.evaluate("  bark.example.com/ "), .saved("https://bark.example.com"))
         XCTAssertEqual(AddressDraft.evaluate("http://bark.example"), .saved("http://bark.example"))
         XCTAssertEqual(AddressDraft.evaluate("api.day.app"), .saved("https://api.day.app"))

@@ -20,7 +20,8 @@ enum AddressDraft {
               let scheme = components.scheme?.lowercased(),
               scheme == "http" || scheme == "https",
               let host = components.host,
-              !host.isEmpty
+              !host.isEmpty,
+              host == "localhost" || host.contains(".")
         else {
             return .rejected("请填写主机名，或完整的 http / https 地址。")
         }
