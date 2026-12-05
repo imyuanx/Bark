@@ -24,10 +24,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     func install() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
-            // Native ~2.84:1 template at 28×10 pt. Not square and not stretched.
+            // Native ~2.84:1 template at 26×9 pt. Not square and not stretched.
             let image = NSImage(named: "MenuBarIcon")
             image?.isTemplate = true
-            image?.size = NSSize(width: 28, height: 10)
+            image?.size = NSSize(width: 26, height: 9)
             button.imageScaling = .scaleProportionallyDown
             button.image = image
             button.imagePosition = .imageOnly

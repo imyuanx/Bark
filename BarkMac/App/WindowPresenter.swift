@@ -45,6 +45,10 @@ private final class CapsuleTabControl: NSView {
     private var selectionGlass: NSView?
     private var didInstallGlass = false
     private var glassLeading: NSLayoutConstraint?
+    private var glassWidth: NSLayoutConstraint?
+    private var glassHeight: NSLayoutConstraint?
+    private var contentWidth: NSLayoutConstraint?
+    private var contentHeight: NSLayoutConstraint?
 
     init(titles: [String]) {
         self.titles = titles
@@ -94,26 +98,32 @@ private final class CapsuleTabControl: NSView {
         if #available(macOS 26.0, *), let glass = selectionGlass as? NSGlassEffectView {
             glass.cornerRadius = rect.height / 2
             glassLeading?.constant = rect.minX
+            glassWidth?.constant = rect.width
+            glassHeight?.constant = rect.height
+            contentWidth?.constant = rect.width
+            contentHeight?.constant = rect.height
+            glass.layer?.masksToBounds = true
             if glass.contentView !== glassContent {
                 glass.contentView = glassContent
             }
         } else if let glass = selectionGlass {
             glass.frame = rect
             glass.layer?.cornerRadius = rect.height / 2
+            glass.layer?.masksToBounds = true
         }
         for (index, label) in labels.enumerated() {
             let segment = segmentRect(index)
-            if index == selectedIndex, let glass = selectionGlass, glassContent.superview != nil {
+            if index == selectedIndex, selectionGlass != nil, glassContent.superview != nil {
                 if label.superview !== glassContent {
                     label.removeFromSuperview()
                     glassContent.addSubview(label)
                 }
-                label.frame = CGRect(x: 0, y: 0, width: Self.segmentWidth, height: Self.barHeight)
+                label.frame = CGRect(x: 0, y: 0, width: rect.width, height: rect.height)
             } else {
                 if label.superview !== self {
                     label.removeFromSuperview()
-                    addSubview(label)
                 }
+                addSubview(label)
                 label.frame = segment
             }
         }
@@ -136,14 +146,26 @@ private final class CapsuleTabControl: NSView {
             glassContent.translatesAutoresizingMaskIntoConstraints = false
             glass.contentView = glassContent
             glass.translatesAutoresizingMaskIntoConstraints = false
-            glassContent.widthAnchor.constraint(equalToConstant: Self.segmentWidth).isActive = true
-            glassContent.heightAnchor.constraint(equalToConstant: Self.barHeight).isActive = true
+            let contentWidth = glassContent.widthAnchor.constraint(equalToConstant: Self.segmentWidth)
+            let contentHeight = glassContent.heightAnchor.constraint(equalToConstant: Self.barHeight)
+            contentWidth.isActive = true
+            contentHeight.isActive = true
+            self.contentWidth = contentWidth
+            self.contentHeight = contentHeight
+            glass.setContentHuggingPriority(.required, for: .horizontal)
+            glass.setContentCompressionResistancePriority(.required, for: .horizontal)
+            let width = glass.widthAnchor.constraint(equalToConstant: Self.segmentWidth)
+            let height = glass.heightAnchor.constraint(equalToConstant: Self.barHeight)
+            width.isActive = true
+            height.isActive = true
             selectionGlass = glass
             addSubview(glass, positioned: .below, relativeTo: labels.first)
             let leading = glass.leadingAnchor.constraint(equalTo: leadingAnchor)
             leading.isActive = true
-            glass.centerYAnchor.constraint(equalTo: centerYAnchor).isActive = true
+            glass.topAnchor.constraint(equalTo: topAnchor).isActive = true
             glassLeading = leading
+            glassWidth = width
+            glassHeight = height
         } else {
             let effect = NSVisualEffectView()
             effect.material = .hudWindow
