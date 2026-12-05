@@ -266,5 +266,10 @@ final class PolicyTests: XCTestCase {
             "可以复制推送链接"
         )
         XCTAssertEqual(EverydayCopy.notificationCaption("已允许"), "通知已开启")
+        XCTAssertEqual(EverydayCopy.notificationButtonTitle("已允许"), "已开启")
+        XCTAssertEqual(EverydayCopy.notificationButtonTitle("未询问"), EverydayCopy.enableNotifications)
+        XCTAssertEqual(EverydayCopy.notificationButtonTitle("已拒绝"), EverydayCopy.openNotificationSettings)
+        XCTAssertEqual(EverydayCopy.notificationButtonTitle("临时授权"), "临时授权")
+        XCTAssertNotEqual(EverydayCopy.notificationButtonTitle("已允许"), EverydayCopy.notificationsOn)
     }
 }

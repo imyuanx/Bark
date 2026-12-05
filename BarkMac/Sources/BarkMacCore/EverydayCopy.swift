@@ -10,6 +10,7 @@ enum EverydayCopy {
     static let stayResident = "关闭窗口后留在菜单栏"
     static let showDock = "在 Dock 中显示"
     static let enableNotifications = "开启通知"
+    static let notificationsEnabled = "已开启"
     static let notificationsOn = "通知已开启"
     static let notificationsDenied = "系统已拒绝通知。请到系统设置里打开。"
     static let openNotificationSettings = "打开通知设置"
@@ -32,6 +33,22 @@ enum EverydayCopy {
             return nil
         }
         return officialServer
+    }
+
+    /// Right-hand control on the 通知 row. Not the long status sentence.
+    static func notificationButtonTitle(_ permissionName: String) -> String {
+        switch permissionName {
+        case "已允许":
+            return notificationsEnabled
+        case "已拒绝":
+            return openNotificationSettings
+        case "临时授权":
+            return "临时授权"
+        case "临时会话":
+            return "临时会话"
+        default:
+            return enableNotifications
+        }
     }
 
     static func notificationCaption(_ permissionName: String) -> String {

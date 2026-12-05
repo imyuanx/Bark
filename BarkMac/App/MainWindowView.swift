@@ -29,14 +29,10 @@ struct MainWindowView: View {
     private var notificationsForm: some View {
         Form {
             Section {
-                Text(EverydayCopy.notificationCaption(model.permissionText))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                if model.permissionText == "已拒绝" {
-                    Button(EverydayCopy.openNotificationSettings, action: openNotificationSettings)
-                } else if model.permissionText != "已允许" {
-                    Button(EverydayCopy.enableNotifications, action: requestPermission)
-                        .keyboardShortcut(.defaultAction)
+                HStack(alignment: .center, spacing: 12) {
+                    Text(EverydayCopy.notificationField)
+                    Spacer(minLength: 8)
+                    notificationControl
                 }
             }
             Section {
@@ -47,6 +43,20 @@ struct MainWindowView: View {
             }
         }
         .macGroupedForm()
+    }
+
+    @ViewBuilder
+    private var notificationControl: some View {
+        let title = EverydayCopy.notificationButtonTitle(model.permissionText)
+        if model.permissionText == "已允许" {
+            Button(title) {}
+                .disabled(true)
+        } else if model.permissionText == "已拒绝" {
+            Button(title, action: openNotificationSettings)
+        } else {
+            Button(title, action: requestPermission)
+                .keyboardShortcut(.defaultAction)
+        }
     }
 
     private var serverForm: some View {
