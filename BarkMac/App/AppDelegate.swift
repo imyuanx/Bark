@@ -1,0 +1,124 @@
+import AppKit
+import Combine
+import UserNotifications
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let model = AppModel()
+    private var statusMenu: StatusMenuController?
+    private var windows: WindowPresenter?
+    private var cancellable: AnyCancellable?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let menu = StatusMenuController(
+            model: model,
+            openMain: { [weak self] in self?.windows?.showMain() }
+        )
+        statusMenu = menu
+        windows = WindowPresenter(model: model, requestPermission: { [weak self] in
+            self?.requestPermission()
+        })
+        menu.install()
+        model.onPreferencesChanged = { [weak self] in
+            self?.applyDockPolicy()
+            self?.statusMenu?.rebuild()
+        }
+        cancellable = model.objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async {
+                self?.statusMenu?.rebuild()
+            }
+        }
+        installMainMenu()
+        applyDockPolicy()
+        refreshPermission()
+        windows?.showMain()
+    }
+
+    /// There is no storyboard menu, so Command-W is not wired unless we add it.
+    /// `performClose` closes the window and does not quit while the app stays resident.
+    private func installMainMenu() {
+        let main = NSMenu()
+        let appItem = NSMenuItem()
+        main.addItem(appItem)
+        appItem.submenu = NSMenu(title: "Bark Mac")
+
+        let fileItem = NSMenuItem()
+        main.addItem(fileItem)
+        let fileMenu = NSMenu(title: "文件")
+        let closeItem = NSMenuItem(
+            title: "关闭窗口",
+            action: #selector(NSWindow.performClose(_:)),
+            keyEquivalent: "w"
+        )
+        closeItem.keyEquivalentModifierMask = [.command]
+        fileMenu.addItem(closeItem)
+        fileItem.submenu = fileMenu
+        NSApp.mainMenu = main
+    }
+
+    func application(
+        _ application: NSApplication,
+        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+    ) {
+        let hex = deviceToken.map { String(format: "%02x", $0) }.joined()
+        model.noteAPNsToken(hex)
+    }
+
+    func application(_ application: NSApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        _ = error
+        model.noteAPNsFailure()
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        WindowPolicy.terminateAfterLastWindowClosed(stayResident: model.stayResident)
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        _ = flag
+        windows?.showMain()
+        return true
+    }
+
+    private func applyDockPolicy() {
+        let installed = statusMenu?.isInstalled ?? false
+        let wantsHidden = !model.showDockIcon
+        let hide = DockPolicy.hidesDock(preferenceHidden: wantsHidden, statusItemInstalled: installed)
+        if wantsHidden && !hide {
+            model.revertDockIconVisible(note: "菜单栏图标没能显示，已恢复 Dock 图标。")
+        }
+        NSApp.setActivationPolicy(hide ? .accessory : .regular)
+    }
+
+    private func refreshPermission() {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let name = Self.permissionName(settings.authorizationStatus)
+            DispatchQueue.main.async {
+                self.model.permissionText = name
+                self.model.continueCompatibleRegistrationIfReady()
+            }
+        }
+    }
+
+    /// Local permission prompt. A granted result can continue registration only for bark.yuanx.me.
+    private func requestPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in
+            self.refreshPermission()
+        }
+    }
+
+    private static func permissionName(_ status: UNAuthorizationStatus) -> String {
+        switch status {
+        case .notDetermined:
+            return "未询问"
+        case .denied:
+            return "已拒绝"
+        case .authorized:
+            return "已允许"
+        case .provisional:
+            return "临时授权"
+        case .ephemeral:
+            return "临时会话"
+        @unknown default:
+            return "未知"
+        }
+    }
+}
