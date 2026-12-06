@@ -218,6 +218,7 @@ final class AppModel: ObservableObject {
         case let .success(data):
             guard let key = RegistrationResponse.macKey(from: data, legacyValues: []) else {
                 backendStage = .failed("响应里没有可用的新 Mac key。没有写入任何 key。")
+                linkNote = "没能拿到推送链接"
                 return
             }
             defaults.set(key, forKey: KeyIsolation.independentKeyDefaultsKey)

@@ -1,8 +1,8 @@
 # Bark Mac
 
-原生 macOS 菜单栏首版，和 iOS / watchOS 工程分开。默认不签名、不注册、不发送推送。
+原生 macOS 菜单栏应用，和 iOS / watchOS 工程分开。无签名构建没有 Push entitlement，不能向 APNs 要 token。
 
-English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. The window is a short preference pane with two tabs, 通知 and 服务器. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible. Push registration gates stay in code and default off; they are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
+English summary: this is an AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. The window has two tabs, 通知 and 服务器. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible. When notifications are already allowed and the saved server is exactly bark.yuanx.me, a signed build requests an APNs token and POSTs /register with device_type=macos. Other servers, including api.day.app, are not registered. The old registration switches stay default-off and are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points.
 
 ## 首版有什么
 
@@ -10,7 +10,7 @@ English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not 
 - 复制推送链接只有在本应用自己的 key 非空、并且地址可用时才可点。菜单标题里不放 key。
 - 关闭最后一扇窗口后继续留在菜单栏。窗口里没有这个开关。
 - Dock 图标保持显示。窗口里没有隐藏 Dock 的开关。菜单栏图标若没有创建出来，仍会把 Dock 图标留在可见状态。
-- 服务器地址只保存在本机 `UserDefaults`。保存不发起网络请求。没有设备密钥时只写「还没有设备密钥」。官方地址可以保存，但界面会写明这台 Mac 不会向它注册。
+- 服务器地址保存在本机 `UserDefaults`。保存 `bark.yuanx.me` 且通知已允许时，会接着要 token 并注册。其它地址保存后不注册。还没有本机密钥时写「还没有设备密钥」。官方地址可以保存，界面会写明这台 Mac 不会向它注册。
 - 窗口只有通知和服务器两页。没有设置页，也没有高级页。
 
 ## 首版没有什么
@@ -21,15 +21,15 @@ English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not 
 - 没有消息历史数据。`LocalHistory.latest()` 固定返回空。
 - 没有安装 Notification Service Extension，因此不能承诺系统会在展示前解密，也不能承诺后台收到远程通知就写入历史。
 - 没有自定义通知声音、30 秒来电铃声、通信通知头像、关键通知。
-- 没有改现有自建服务，也没有另建服务仓库。现有 bark-server 只接受 `device_type` 为 `ios` 或 `watchos`。
+- 这个仓库不改 bark-server。`bark.yuanx.me` 已在服务端接受 `device_type=macos`，并只把这类设备送到 Mac APNs（topic `me.yuanx.BarkMac`）。客户端不向官方 topic 注册。
 
 ## 四个阶段
 
 这四件事仍在代码里分开。窗口和菜单都不逐条列出。前一件成功不会把后一件标成完成。
 
 1. 系统通知权限：`UNUserNotificationCenter` 的授权。只表示本机能不能显示通知。
-2. APNs token：`NSApplication.registerForRemoteNotifications` 的回调。默认不调用。token 不显示在菜单里。
-3. 后端注册：`GET /register`。默认不发送。官方主机 `api.day.app` 即使开关打开也会拒绝。
+2. APNs token：`NSApplication.registerForRemoteNotifications` 的回调。只有已允许通知且服务器是 `bark.yuanx.me` 时才调用。token 不显示在菜单里。
+3. 后端注册：对该服务器 POST `/register`，JSON 里是 `device_token`、`device_type=macos`，没有本机 key 时不带 `device_key`。其它地址不发送。官方主机 `api.day.app` 即使开关打开也会拒绝。
 4. 服务端投递：这个客户端观察不到。状态保持“未观察”，不能标成已送达。
 
 ## 通知扩展的 SDK 结论
@@ -40,16 +40,11 @@ English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not 
 
 `BarkMac/App/MacNotificationSDKProbe.swift` 在原生 macOS target 里子类化这个扩展类，用来让无签名编译证明 SDK 接受它。它不是已安装的 appex。编译成功只证明类存在，不证明系统会启动扩展，也不证明能解密或归档。
 
-## 将来隔离后端的最小适配
+## 自建服务器
 
-现有自建服务保持不动。将来如果另做一台只服务这个 Mac bundle 的后端，最少要：
+`https://bark.yuanx.me` 已接受 `device_type=macos`。没有 `device_key` 时服务端发一把新 key。有本机 Mac key 时只更新这一把。topic 是 `me.yuanx.BarkMac`。推送 URL 仍是 `/{key}/{title}/{body}`。HTTP 注册成功只表示拿到了 key，不表示已经投递过一条通知。
 
-- 接受 `device_type=macos`。没有 `key` 时发一个新 key，不要把请求写进已有的 iOS 或 watch 记录。
-- 有本机 Mac key 时只更新这一把 key 的 token。
-- APNs topic 等于这个 Mac app 的 bundle id，认证密钥属于签这个 app 的团队。
-- 推送 URL 仍是 `/{key}/{title}/{body}` 和现有 query。客户端不把 HTTP 成功当成已经投递。
-
-一次 HTTP 成功（将来如果有）也不表示 APNs 可用。本版没有任何成功请求可以展示。
+注册成功后，服务器页的「推送链接」会显示 `https://bark.yuanx.me/` 加上这把新 key，并可以复制。还在要 token 时，同一位置仍是「还没有设备密钥」，下面写「正在获取推送链接」。失败则写「没能拿到推送链接」。
 
 ## 还不能当成已经会响的通知
 

@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Local permission prompt only. This does not register with APNs or a Bark server.
+    /// Local permission prompt. A granted result can continue registration only for bark.yuanx.me.
     private func requestPermission() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in
             self.refreshPermission()

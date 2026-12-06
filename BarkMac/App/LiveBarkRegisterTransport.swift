@@ -1,7 +1,7 @@
 import Foundation
 
 /// The only URLSession in the Mac target. Callers must pass a request that
-/// RegistrationGate already allowed. Nothing calls this during launch.
+/// RegistrationGate already allowed.
 enum LiveBarkRegisterTransport {
     static func send(_ request: RegistrationRequest, completion: @escaping (Result<Data, Error>) -> Void) {
         var payload: [String: String] = [:]
