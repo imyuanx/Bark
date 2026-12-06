@@ -123,8 +123,15 @@ struct MainWindowView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
-            Text(EverydayCopy.noKey)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(EverydayCopy.noKey)
+                    .foregroundStyle(.secondary)
+                if !model.linkNote.isEmpty {
+                    Text(model.linkNote)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
     }
 

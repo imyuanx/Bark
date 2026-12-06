@@ -93,6 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let name = Self.permissionName(settings.authorizationStatus)
             DispatchQueue.main.async {
                 self.model.permissionText = name
+                self.model.continueCompatibleRegistrationIfReady()
             }
         }
     }

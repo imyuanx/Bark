@@ -27,6 +27,46 @@ final class PolicyTests: XCTestCase {
             RegistrationPolicy.decision(forAddress: "https://api.day.app.evil.example").block,
             .macosDeviceTypeNotAccepted
         )
+        let compatible = RegistrationPolicy.decision(forAddress: "https://bark.yuanx.me")
+        XCTAssertTrue(compatible.allowed)
+        XCTAssertEqual(compatible.block, .compatibleSelfHosted)
+        XCTAssertTrue(RegistrationPolicy.isCompatibleSelfHosted("bark.yuanx.me"))
+        XCTAssertFalse(RegistrationPolicy.isCompatibleSelfHosted("https://api.day.app"))
+        XCTAssertFalse(RegistrationPolicy.isCompatibleSelfHosted("https://bark.yuanx.me.evil.example"))
+        XCTAssertFalse(RegistrationPolicy.launchesRegistrationAutomatically)
+    }
+
+    func testCompatibleHostRegistersWithoutHiddenGates() {
+        var sent: RegistrationRequest?
+        let outcome = RegistrationAttempt.perform(
+            RegistrationGate.Input(
+                serverAddress: "https://bark.yuanx.me/",
+                userEnabled: false,
+                backendMarkedCompatible: false,
+                macKey: nil,
+                deviceToken: "abc"
+            )
+        ) { request in
+            sent = request
+        }
+        guard case .allowed = outcome else {
+            return XCTFail("expected the approved server to register")
+        }
+        XCTAssertEqual(sent?.httpMethod, "POST")
+        XCTAssertEqual(sent?.query["device_type"], "macos")
+        XCTAssertEqual(sent?.query["devicetoken"], "abc")
+        XCTAssertNil(sent?.query["key"])
+        XCTAssertEqual(sent?.url.absoluteString, "https://bark.yuanx.me/register")
+        let other = RegistrationGate.evaluate(
+            RegistrationGate.Input(
+                serverAddress: "https://bark.example",
+                userEnabled: false,
+                backendMarkedCompatible: false,
+                macKey: nil,
+                deviceToken: "abc"
+            )
+        )
+        XCTAssertEqual(other, .blockedDisabled)
     }
 
     func testAddressSaveDoesNotImplyConnection() {
@@ -205,6 +245,7 @@ final class PolicyTests: XCTestCase {
         XCTAssertEqual(sent?.query["device_type"], "macos")
         XCTAssertEqual(sent?.query["devicetoken"], "abc")
         XCTAssertNil(sent?.query["key"])
+        XCTAssertEqual(sent?.httpMethod, "POST")
         XCTAssertEqual(sent?.url.absoluteString, "https://bark.example/register")
         XCTAssertNil(MacKeyStore.keyFromRegistration("ios-key", legacyValues: ["ios-key"]))
         let data = Data("{\"data\":{\"key\":\"new-mac-key\"}}".utf8)

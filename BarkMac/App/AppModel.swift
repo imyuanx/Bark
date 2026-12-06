@@ -9,6 +9,8 @@ final class AppModel: ObservableObject {
     @Published var permissionText: String
     @Published var statusNote: String
     @Published var addressError: String?
+    /// Short status while a compatible server is fetching this Mac's push link.
+    @Published var linkNote: String = ""
     @Published var userEnabledBackend: Bool
     @Published var backendMarkedCompatible: Bool
     @Published var userEnabledAPNs: Bool
@@ -104,6 +106,25 @@ final class AppModel: ObservableObject {
         case let .rejected(message):
             addressError = message
         }
+        continueCompatibleRegistrationIfReady()
+    }
+
+    /// Requests a token and registers only for the approved self-hosted server,
+    /// and only after notification permission is already granted.
+    func continueCompatibleRegistrationIfReady() {
+        guard permissionText == "已允许" else { return }
+        guard RegistrationPolicy.isCompatibleSelfHosted(serverAddress) else { return }
+        let token = deviceToken?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if token.isEmpty {
+            guard apnsStage != .requested else { return }
+            guard APNsTokenClient.requestForCompatibleHost(serverAddress) else { return }
+            apnsStage = .requested
+            linkNote = "正在获取推送链接"
+            return
+        }
+        if case .waiting = backendStage { return }
+        linkNote = "正在获取推送链接"
+        runBackendRegistration()
     }
 
     func setStayResident(_ value: Bool) {
@@ -168,6 +189,7 @@ final class AppModel: ObservableObject {
         }
         deviceToken = trimmed
         apnsStage = .receivedHidden
+        continueCompatibleRegistrationIfReady()
     }
 
     func noteAPNsFailure() {
@@ -200,8 +222,10 @@ final class AppModel: ObservableObject {
             }
             defaults.set(key, forKey: KeyIsolation.independentKeyDefaultsKey)
             backendStage = .accepted
+            linkNote = ""
         case .failure:
-            backendStage = .failed("网络请求失败。不表示服务端已投递。")
+            backendStage = .failed("没能拿到推送链接。")
+            linkNote = "没能拿到推送链接"
         }
     }
 

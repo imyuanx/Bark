@@ -15,8 +15,8 @@ English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not 
 
 ## 首版没有什么
 
-- 启动时不向 `api.day.app` 或任何其他服务器发送 `/register`，也不调用 `registerForRemoteNotifications`。
-- 四个注册开关仍在代码里，默认全部关闭，窗口里不显示，启动时也不会被打开。因此不会调用 `NSApplication.registerForRemoteNotifications`，也不会发送 `/register`。官方地址即使将来开关被打开也会拒绝。
+- 只有已允许通知、并且保存的服务器是 `bark.yuanx.me` 时，才会向 APNs 要 token，并用 POST `/register` 发送 `device_type=macos`。其它地址不会自动注册。
+- 官方 `api.day.app` 可以保存，但不会注册。不读取、不迁移 iOS 的 key。
 - 不读取、不迁移 iOS 的 key。没有本机 Mac key 时，注册请求不带 `key`。响应里的 key 如果和已知旧 key 相同，不会写入。
 - 没有消息历史数据。`LocalHistory.latest()` 固定返回空。
 - 没有安装 Notification Service Extension，因此不能承诺系统会在展示前解密，也不能承诺后台收到远程通知就写入历史。

@@ -3,6 +3,8 @@ import Foundation
 struct RegistrationRequest: Equatable {
     var url: URL
     var query: [String: String]
+    /// Self-hosted Mac registration is POST JSON, not the legacy GET.
+    var httpMethod: String = "POST"
 }
 
 enum RegistrationGate {
@@ -26,20 +28,24 @@ enum RegistrationGate {
     }
 
     static func evaluate(_ input: Input) -> Outcome {
-        if !input.userEnabled {
+        let address = RegistrationPolicy.decision(forAddress: input.serverAddress)
+        if address.block != .compatibleSelfHosted, !input.userEnabled {
             return .blockedDisabled
         }
-        let address = RegistrationPolicy.decision(forAddress: input.serverAddress)
         switch address.block {
         case .emptyAddress:
             return .blockedNoAddress
         case .officialServer:
             return .blockedOfficialServer
         case .macosDeviceTypeNotAccepted:
+            if !input.userEnabled {
+                return .blockedDisabled
+            }
+            if !input.backendMarkedCompatible {
+                return .blockedBackendNotMarked
+            }
+        case .compatibleSelfHosted:
             break
-        }
-        if !input.backendMarkedCompatible {
-            return .blockedBackendNotMarked
         }
         let token = input.deviceToken?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if token.isEmpty {
