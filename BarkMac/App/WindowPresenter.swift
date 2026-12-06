@@ -10,10 +10,6 @@ final class PreferenceTabs: ObservableObject {
     @Published var tab: Tab = .notifications
 }
 
-private final class NoDragView: NSView {
-    override var mouseDownCanMoveWindow: Bool { false }
-}
-
 private final class CenteredTextFieldCell: NSTextFieldCell {
     override func titleRect(forBounds rect: NSRect) -> NSRect {
         verticallyCentered(super.titleRect(forBounds: rect))
@@ -36,42 +32,22 @@ private final class NoDragLabel: NSTextField {
     override var mouseDownCanMoveWindow: Bool { false }
 }
 
-/// Selected segment. The titlebar is already Liquid Glass; this view is the
-/// clicked item, not a flat fill. `cornerRadius == height / 2` makes the
-/// first and last caps semicircles. Its frame is assigned by the tab control;
-/// Auto Layout must not pull it back to the origin.
-@available(macOS 26.0, *)
-private final class NoDragGlassEffectView: NSGlassEffectView {
-    override var mouseDownCanMoveWindow: Bool { false }
-
-    var placedFrame: NSRect = .zero
-    private var isLockingFrame = false
-
-    override func layout() {
-        super.layout()
-        guard !isLockingFrame, placedFrame.width > 0, frame != placedFrame else { return }
-        isLockingFrame = true
-        frame = placedFrame
-        isLockingFrame = false
-    }
-}
-
-/// Capsule tab control. Titles never leave their slots. The glass highlight
-/// is a separate view placed behind the clicked slot.
+/// Capsule tab control. Titles never leave their slots. The selected slot is
+/// a light knob drawn in the control, so it stays visible on the glass title bar.
 private final class CapsuleTabControl: NSView {
     static let segmentWidth: CGFloat = 76
     static let barHeight: CGFloat = 28
 
     let titles: [String]
     var selectedIndex = 0 {
-        didSet { needsLayout = true }
+        didSet {
+            needsLayout = true
+            needsDisplay = true
+        }
     }
     var onSelect: ((Int) -> Void)?
 
     private let labels: [NoDragLabel]
-    private let glassContent = NoDragView()
-    private var selectionGlass: NSView?
-    private var didInstallGlass = false
 
     init(titles: [String]) {
         self.titles = titles
@@ -122,15 +98,51 @@ private final class CapsuleTabControl: NSView {
 
     override func layout() {
         super.layout()
-        installGlassIfNeeded()
-        placeGlass(in: segmentRect(selectedIndex))
         for (index, label) in labels.enumerated() {
             if label.superview !== self {
                 label.removeFromSuperview()
                 addSubview(label)
             }
-            label.frame = segmentRect(index)
+            placeLabel(label, at: index)
         }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let track = bounds
+        let trackRadius = track.height / 2
+        NSColor.labelColor.withAlphaComponent(0.10).setFill()
+        NSBezierPath(roundedRect: track, xRadius: trackRadius, yRadius: trackRadius).fill()
+
+        let selection = segmentRect(selectedIndex).insetBy(dx: 3, dy: 3)
+        guard selection.width > 0, selection.height > 0 else { return }
+        let selectionRadius = selection.height / 2
+        NSGraphicsContext.saveGraphicsState()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.22)
+        shadow.shadowOffset = NSSize(width: 0, height: 1)
+        shadow.shadowBlurRadius = 1.5
+        shadow.set()
+        NSColor.controlBackgroundColor.setFill()
+        NSBezierPath(roundedRect: selection, xRadius: selectionRadius, yRadius: selectionRadius).fill()
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
+    private func placeLabel(_ label: NoDragLabel, at index: Int) {
+        let segment = segmentRect(index)
+        let selected = index == selectedIndex
+        let font = NSFont.systemFont(
+            ofSize: NSFont.systemFontSize,
+            weight: selected ? .semibold : .regular
+        )
+        label.font = font
+        (label.cell as? NSTextFieldCell)?.font = font
+        let textHeight = ceil(font.boundingRectForFont.height)
+        label.frame = NSRect(
+            x: segment.minX,
+            y: segment.midY - textHeight / 2,
+            width: segment.width,
+            height: textHeight
+        )
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -139,47 +151,6 @@ private final class CapsuleTabControl: NSView {
 
     override func mouseDragged(with event: NSEvent) {
         select(at: convert(event.locationInWindow, from: nil))
-    }
-
-    private func installGlassIfNeeded() {
-        guard !didInstallGlass else { return }
-        didInstallGlass = true
-        if #available(macOS 26.0, *) {
-            let glass = NoDragGlassEffectView()
-            glass.style = .regular
-            glass.translatesAutoresizingMaskIntoConstraints = true
-            glassContent.translatesAutoresizingMaskIntoConstraints = true
-            glass.contentView = glassContent
-            selectionGlass = glass
-            addSubview(glass, positioned: .below, relativeTo: labels.first)
-        } else {
-            let effect = NSVisualEffectView()
-            effect.material = .hudWindow
-            effect.blendingMode = .withinWindow
-            effect.state = .followsWindowActiveState
-            effect.wantsLayer = true
-            effect.layer?.masksToBounds = true
-            selectionGlass = effect
-            addSubview(effect, positioned: .below, relativeTo: labels.first)
-        }
-    }
-
-    /// Puts the highlight in the clicked slot without moving any title.
-    /// `NSGlassEffectView` follows its content view with Auto Layout, so the
-    /// titles stay in this control and the glass frame is reapplied after layout.
-    private func placeGlass(in rect: NSRect) {
-        guard let glass = selectionGlass else { return }
-        glass.frame = rect
-        glassContent.frame = CGRect(origin: .zero, size: rect.size)
-        if #available(macOS 26.0, *), let glass = glass as? NoDragGlassEffectView {
-            glass.placedFrame = rect
-            glass.cornerRadius = rect.height / 2
-            if glass.contentView !== glassContent {
-                glass.contentView = glassContent
-            }
-        } else {
-            glass.layer?.cornerRadius = rect.height / 2
-        }
     }
 
     private func segmentRect(_ index: Int) -> NSRect {

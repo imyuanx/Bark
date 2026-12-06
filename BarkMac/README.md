@@ -2,7 +2,7 @@
 
 原生 macOS 菜单栏首版，和 iOS / watchOS 工程分开。默认不签名、不注册、不发送推送。
 
-English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. The window is a short preference pane with two tabs, 通知 and 服务器. Closing the last window leaves the app in the menu bar. The Dock icon stays visible. Push registration gates stay in code and default off; they are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
+English summary: this is an unsigned AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. It does not contact a Bark server or APNs. The window is a short preference pane with two tabs, 通知 and 服务器. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible. Push registration gates stay in code and default off; they are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points. Logic tests and an unsigned compile are the verification; nobody has launched this build on a Mac in this change.
 
 ## 首版有什么
 

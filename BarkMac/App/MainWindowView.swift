@@ -54,9 +54,12 @@ struct MainWindowView: View {
     }
 
     private var serverForm: some View {
-        Form {
-            Section {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(EverydayCopy.serverField)
+                    .font(.headline)
                 TextField("", text: $model.addressDraft, prompt: Text(EverydayCopy.addressPlaceholder))
+                    .textFieldStyle(.roundedBorder)
                     .onSubmit { model.saveDraft() }
                 HStack(spacing: 8) {
                     Button(EverydayCopy.save) { model.saveDraft() }
@@ -64,7 +67,6 @@ struct MainWindowView: View {
                     if !model.addressDraft.isEmpty || !model.serverAddress.isEmpty {
                         Button(EverydayCopy.clear, action: clearAddress)
                     }
-                    Spacer(minLength: 0)
                 }
                 if let addressError = model.addressError {
                     Text(addressError)
@@ -79,13 +81,16 @@ struct MainWindowView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Section {
-                linkLine
-            } header: {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(EverydayCopy.linkField)
+                    .font(.headline)
+                linkLine
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            Spacer(minLength: 0)
         }
-        .macGroupedForm()
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     @ViewBuilder
