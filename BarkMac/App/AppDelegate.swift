@@ -2,19 +2,23 @@ import AppKit
 import Combine
 import UserNotifications
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     private let model = AppModel()
+    private let history = ReceivedHistoryModel(
+        store: ReceivedHistoryStore(fileURL: ReceivedHistoryStore.defaultFileURL())
+    )
     private var statusMenu: StatusMenuController?
     private var windows: WindowPresenter?
     private var cancellable: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        UNUserNotificationCenter.current().delegate = self
         let menu = StatusMenuController(
             model: model,
             openMain: { [weak self] in self?.windows?.showMain() }
         )
         statusMenu = menu
-        windows = WindowPresenter(model: model, requestPermission: { [weak self] in
+        windows = WindowPresenter(model: model, history: history, requestPermission: { [weak self] in
             self?.requestPermission()
         })
         menu.install()
@@ -31,6 +35,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         applyDockPolicy()
         refreshPermission()
         windows?.showMain()
+        history.importDelivered()
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        history.importDelivered()
+    }
+
+    func application(_ application: NSApplication, didReceiveRemoteNotification userInfo: [String: Any]) {
+        history.recordRemote(userInfo)
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        history.record(notification: notification)
+        completionHandler([.banner, .list, .sound, .badge])
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        history.record(notification: response.notification)
+        completionHandler()
     }
 
     /// There is no storyboard menu, so Command-W is not wired unless we add it.

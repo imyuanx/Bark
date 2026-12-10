@@ -3,11 +3,12 @@ import SwiftUI
 
 final class PreferenceTabs: ObservableObject {
     enum Tab: Int {
+        case history
         case notifications
         case server
     }
 
-    @Published var tab: Tab = .notifications
+    @Published var tab: Tab = .history
 }
 
 private final class CenteredTextFieldCell: NSTextFieldCell {
@@ -183,13 +184,14 @@ final class PreferenceToolbar: NSObject, NSToolbarDelegate {
     init(tabs: PreferenceTabs) {
         self.tabs = tabs
         let control = CapsuleTabControl(titles: [
+            EverydayCopy.historyTab,
             EverydayCopy.notificationField,
             EverydayCopy.serverField
         ])
         self.control = control
         super.init()
         control.onSelect = { [weak self] index in
-            self?.tabs.tab = PreferenceTabs.Tab(rawValue: index) ?? .notifications
+            self?.tabs.tab = PreferenceTabs.Tab(rawValue: index) ?? .history
         }
     }
 
@@ -246,13 +248,15 @@ final class PreferenceToolbar: NSObject, NSToolbarDelegate {
 
 final class WindowPresenter {
     private let model: AppModel
+    private let history: ReceivedHistoryModel
     private let requestPermission: () -> Void
     private let tabs = PreferenceTabs()
     private var toolbar: PreferenceToolbar?
     private var mainWindow: NSWindow?
 
-    init(model: AppModel, requestPermission: @escaping () -> Void) {
+    init(model: AppModel, history: ReceivedHistoryModel, requestPermission: @escaping () -> Void) {
         self.model = model
+        self.history = history
         self.requestPermission = requestPermission
     }
 
@@ -264,7 +268,7 @@ final class WindowPresenter {
 
     private func makeMain() -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 460, height: 300),
+            contentRect: NSRect(x: 0, y: 0, width: 460, height: 440),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
@@ -272,12 +276,17 @@ final class WindowPresenter {
         window.title = "Bark Mac"
         window.backgroundColor = .windowBackgroundColor
         window.contentView = NSHostingView(
-            rootView: MainWindowView(model: model, tabs: tabs, requestPermission: requestPermission)
+            rootView: MainWindowView(
+                model: model,
+                history: history,
+                tabs: tabs,
+                requestPermission: requestPermission
+            )
         )
         window.isReleasedWhenClosed = false
         window.center()
-        window.minSize = NSSize(width: 440, height: 260)
-        window.maxSize = NSSize(width: 480, height: 360)
+        window.minSize = NSSize(width: 440, height: 320)
+        window.maxSize = NSSize(width: 640, height: 720)
         window.setFrameAutosaveName("BarkMacPreference")
         let bar = PreferenceToolbar(tabs: tabs)
         bar.install(on: window)

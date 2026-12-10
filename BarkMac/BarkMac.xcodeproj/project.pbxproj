@@ -99,6 +99,14 @@
 			isa = PBXBuildFile;
 			fileRef = AC000000000000000000001D /* Assets.xcassets */;
 		};
+		AC000000000000000000004A /* ReceivedHistoryModel.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000048 /* ReceivedHistoryModel.swift */;
+		};
+		AC000000000000000000004B /* ReceivedHistory.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000049 /* ReceivedHistory.swift */;
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -259,6 +267,18 @@
 			path = BarkHTTPShape.swift;
 			sourceTree = "<group>";
 		};
+		AC0000000000000000000048 /* ReceivedHistoryModel.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ReceivedHistoryModel.swift;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000049 /* ReceivedHistory.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ReceivedHistory.swift;
+			sourceTree = "<group>";
+		};
 		AC000000000000000000002C /* Local.xcconfig.example */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text;
@@ -324,6 +344,7 @@
 				AC0000000000000000000017 /* MacNotificationSDKProbe.swift */,
 				AC0000000000000000000018 /* main.swift */,
 				AC0000000000000000000019 /* MainWindowView.swift */,
+				AC0000000000000000000048 /* ReceivedHistoryModel.swift */,
 				AC000000000000000000001A /* StatusMenuController.swift */,
 				AC000000000000000000001B /* WindowPresenter.swift */,
 				AC000000000000000000001C /* Info.plist */,
@@ -355,6 +376,7 @@
 				AC0000000000000000000027 /* PushLink.swift */,
 				AC0000000000000000000028 /* RegistrationGate.swift */,
 				AC0000000000000000000029 /* RegistrationPolicy.swift */,
+				AC0000000000000000000049 /* ReceivedHistory.swift */,
 				AC000000000000000000002A /* WindowPolicy.swift */,
 				AC000000000000000000002B /* BarkHTTPShape.swift */,
 			);
@@ -455,6 +477,7 @@
 				AC0000000000000000000035 /* MacNotificationSDKProbe.swift in Sources */,
 				AC0000000000000000000036 /* main.swift in Sources */,
 				AC0000000000000000000037 /* MainWindowView.swift in Sources */,
+				AC000000000000000000004A /* ReceivedHistoryModel.swift in Sources */,
 				AC0000000000000000000038 /* StatusMenuController.swift in Sources */,
 				AC0000000000000000000039 /* WindowPresenter.swift in Sources */,
 				AC000000000000000000003A /* APNsTokenPolicy.swift in Sources */,
@@ -469,6 +492,7 @@
 				AC0000000000000000000043 /* PushLink.swift in Sources */,
 				AC0000000000000000000044 /* RegistrationGate.swift in Sources */,
 				AC0000000000000000000045 /* RegistrationPolicy.swift in Sources */,
+				AC000000000000000000004B /* ReceivedHistory.swift in Sources */,
 				AC0000000000000000000046 /* WindowPolicy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

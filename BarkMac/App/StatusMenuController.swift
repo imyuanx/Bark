@@ -1,12 +1,5 @@
 import AppKit
 
-/// There is no background archive in this version, so the menu has nothing to summarize.
-enum LocalHistory {
-    static func latest() -> (title: String, body: String)? {
-        nil
-    }
-}
-
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let model: AppModel
     private let openMain: () -> Void

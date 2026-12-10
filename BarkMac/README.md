@@ -2,7 +2,7 @@
 
 原生 macOS 菜单栏应用，和 iOS / watchOS 工程分开。无签名构建没有 Push entitlement，不能向 APNs 要 token。
 
-English summary: this is an AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. The window has two tabs, 通知 and 服务器. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible. When notifications are already allowed and the saved server is exactly bark.yuanx.me, a signed build requests an APNs token and POSTs /register with device_type=macos. Other servers, including api.day.app, are not registered. The old registration switches stay default-off and are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points.
+English summary: this is an AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. The window has three tabs, 消息, 通知, and 服务器. 消息 lists notifications this Mac has already received, newest first. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible. When notifications are already allowed and the saved server is exactly bark.yuanx.me, a signed build requests an APNs token and POSTs /register with device_type=macos. Other servers, including api.day.app, are not registered. The old registration switches stay default-off and are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points.
 
 ## 首版有什么
 
@@ -11,15 +11,23 @@ English summary: this is an AppKit + SwiftUI menu-bar app. It does not change th
 - 关闭最后一扇窗口后继续留在菜单栏。窗口里没有这个开关。
 - Dock 图标保持显示。窗口里没有隐藏 Dock 的开关。菜单栏图标若没有创建出来，仍会把 Dock 图标留在可见状态。
 - 服务器地址保存在本机 `UserDefaults`。保存 `bark.yuanx.me` 且通知已允许时，会接着要 token 并注册。其它地址保存后不注册。还没有本机密钥时写「还没有设备密钥」。官方地址可以保存，界面会写明这台 Mac 不会向它注册。
-- 窗口只有通知和服务器两页。没有设置页，也没有高级页。
+- 窗口有消息、通知和服务器三页。消息页是已经收到的通知。没有设置页，也没有高级页。
+
+## 收到的通知
+
+窗口的第一页是「消息」。每一行显示标题和时间，有正文或分组时一并显示。载荷里的 `group` 才算分组。新的在上面。还没有通知时只写「还没有消息」。
+
+点一行可以看完整正文。右键一行可以删除。右键里的「清除全部」会先询问。没有单独的设置页。
+
+记录写在本机 `~/Library/Application Support/BarkMac/received-notifications.json`，重新打开还在。写入来自三处：应用正在运行时的远程通知回调、用户点开通知、以及回到前台时通知中心里还在的通知。静默推送没有可见文字，不进列表。同一条通知从两个回调进来只留一行。这里不向服务器拉历史，也不解密。列表有内容不表示服务端投递已经成功。
 
 ## 首版没有什么
 
 - 只有已允许通知、并且保存的服务器是 `bark.yuanx.me` 时，才会向 APNs 要 token，并用 POST `/register` 发送 `device_type=macos`。其它地址不会自动注册。
 - 官方 `api.day.app` 可以保存，但不会注册。不读取、不迁移 iOS 的 key。
 - 不读取、不迁移 iOS 的 key。没有本机 Mac key 时，注册请求不带 `key`。响应里的 key 如果和已知旧 key 相同，不会写入。
-- 没有消息历史数据。`LocalHistory.latest()` 固定返回空。
-- 没有安装 Notification Service Extension，因此不能承诺系统会在展示前解密，也不能承诺后台收到远程通知就写入历史。
+- 消息列表只保存本机实际拿到的通知，不向服务器要历史。应用没在运行、通知又已经从通知中心划掉时，补不回来。
+- 没有安装 Notification Service Extension，因此不能承诺系统会在展示前解密，也不能承诺应用退出后仍能写入历史。
 - 没有自定义通知声音、30 秒来电铃声、通信通知头像、关键通知。
 - 这个仓库不改 bark-server。`bark.yuanx.me` 已在服务端接受 `device_type=macos`，并只把这类设备送到 Mac APNs（topic `me.yuanx.BarkMac`）。客户端不向官方 topic 注册。
 
@@ -30,7 +38,7 @@ English summary: this is an AppKit + SwiftUI menu-bar app. It does not change th
 1. 系统通知权限：`UNUserNotificationCenter` 的授权。只表示本机能不能显示通知。
 2. APNs token：`NSApplication.registerForRemoteNotifications` 的回调。只有已允许通知且服务器是 `bark.yuanx.me` 时才调用。token 不显示在菜单里。
 3. 后端注册：对该服务器 POST `/register`，JSON 里是 `device_token`、`device_type=macos`，没有本机 key 时不带 `device_key`。其它地址不发送。官方主机 `api.day.app` 即使开关打开也会拒绝。
-4. 服务端投递：这个客户端观察不到。状态保持“未观察”，不能标成已送达。
+4. 服务端投递：这个客户端观察不到服务器是否发出。状态保持“未观察”，不能标成已送达。消息列表只是本机看到的通知，不会改这个状态。
 
 ## 通知扩展的 SDK 结论
 

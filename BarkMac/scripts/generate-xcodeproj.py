@@ -51,6 +51,7 @@ def main() -> None:
             "MacNotificationSDKProbe.swift",
             "main.swift",
             "MainWindowView.swift",
+            "ReceivedHistoryModel.swift",
             "StatusMenuController.swift",
             "WindowPresenter.swift",
         ],
@@ -67,6 +68,7 @@ def main() -> None:
             "PushLink.swift",
             "RegistrationGate.swift",
             "RegistrationPolicy.swift",
+            "ReceivedHistory.swift",
             "WindowPolicy.swift",
         ],
     }

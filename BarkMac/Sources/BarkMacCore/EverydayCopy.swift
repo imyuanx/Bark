@@ -25,7 +25,13 @@ enum EverydayCopy {
     static let serverField = "服务器"
     static let linkField = "推送链接"
     static let notificationField = "通知"
-    static let historyField = "最近消息"
+    static let historyTab = "消息"
+    static let allMessages = "全部消息"
+    static let deleteNotice = "删除"
+    static let clearHistory = "清除全部"
+    static let clearHistoryConfirm = "要清除全部消息吗？"
+    static let cancel = "取消"
+    static let receivedNotice = "一条通知"
     static let settingsTab = "设置"
 
     static func serverNotice(for address: String) -> String? {
