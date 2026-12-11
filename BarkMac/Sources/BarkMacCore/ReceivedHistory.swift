@@ -181,10 +181,15 @@ final class ReceivedHistoryStore {
     }
 
     func delete(id: String) {
+        delete(ids: [id])
+    }
+
+    func delete(ids: Set<String>) {
+        guard !ids.isEmpty else { return }
         lock.lock()
         defer { lock.unlock() }
         let before = items.count
-        items.removeAll { $0.id == id }
+        items.removeAll { ids.contains($0.id) }
         guard items.count != before else { return }
         persist(items)
     }

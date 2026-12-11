@@ -25,6 +25,7 @@ struct MainWindowView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
+        .padding(.top, WindowChrome.topInset)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
@@ -106,70 +107,105 @@ struct MainWindowView: View {
     }
 
     private var serverForm: some View {
-        Form {
-            Section {
-                TextField("", text: $model.addressDraft, prompt: Text(EverydayCopy.addressPlaceholder))
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit { model.saveDraft() }
-                HStack(spacing: 8) {
-                    Button(EverydayCopy.save) { model.saveDraft() }
-                        .keyboardShortcut(.defaultAction)
-                    if !model.addressDraft.isEmpty || !model.serverAddress.isEmpty {
-                        Button(EverydayCopy.clear, action: clearAddress)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                serverCard {
+                    Text(EverydayCopy.currentServer)
+                        .font(.headline)
+                    TextField("", text: $model.addressDraft, prompt: Text(EverydayCopy.addressPlaceholder))
+                        .textFieldStyle(.roundedBorder)
+                        .onSubmit { model.saveDraft() }
+                    Text(EverydayCopy.serverSaveHint)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 8) {
+                        Button(EverydayCopy.save) { model.saveDraft() }
+                            .keyboardShortcut(.defaultAction)
+                        if !model.addressDraft.isEmpty || !model.serverAddress.isEmpty {
+                            Button(EverydayCopy.clear, action: clearAddress)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    if let addressError = model.addressError {
+                        Text(addressError)
+                            .font(.callout)
+                            .foregroundStyle(Color(nsColor: .systemRed))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let notice = serverNotice {
+                        Text(notice)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                if let addressError = model.addressError {
-                    Text(addressError)
-                        .font(.callout)
-                        .foregroundStyle(Color(nsColor: .systemRed))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let notice = serverNotice {
-                    Text(notice)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } header: {
-                Text(EverydayCopy.serverField)
-            }
-            Section {
-                linkLine
-            } header: {
-                Text(EverydayCopy.linkField)
-            }
-            Section {
-                if model.savedServers.isEmpty {
-                    Text(EverydayCopy.noSavedServers)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(model.savedServers, id: \.self) { address in
-                        Button {
-                            model.selectServer(address)
-                        } label: {
-                            HStack(spacing: 8) {
-                                Text(address)
-                                    .lineLimit(1)
-                                    .truncationMode(.middle)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                if address == model.serverAddress {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(.secondary)
+                serverCard {
+                    Text(EverydayCopy.savedServers)
+                        .font(.headline)
+                    if model.savedServers.isEmpty {
+                        Text(EverydayCopy.noSavedServers)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(Array(model.savedServers.enumerated()), id: \.element) { index, address in
+                                if index > 0 {
+                                    Divider()
+                                }
+                                Button {
+                                    model.selectServer(address)
+                                } label: {
+                                    HStack(spacing: 8) {
+                                        Text(address)
+                                            .lineLimit(1)
+                                            .truncationMode(.middle)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                        if address == model.serverAddress {
+                                            Image(systemName: "checkmark")
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    .padding(.vertical, 6)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button(EverydayCopy.removeServer) { model.removeServer(address) }
                                 }
                             }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            Button(EverydayCopy.removeServer) { model.removeServer(address) }
                         }
                     }
                 }
-            } header: {
-                Text(EverydayCopy.savedServers)
+                serverCard {
+                    Text(EverydayCopy.linkField)
+                        .font(.headline)
+                    if !model.serverAddress.isEmpty {
+                        Text(model.serverAddress)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    linkLine
+                }
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .macGroupedForm()
+    }
+
+    private func serverCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            content()
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            Color(nsColor: .controlBackgroundColor),
+            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+        )
     }
 
     @ViewBuilder
@@ -243,10 +279,17 @@ struct MainWindowView: View {
 struct MessageListView: View {
     @ObservedObject var history: ReceivedHistoryModel
     @State private var selectedID: String?
+    /// Command-click toggles a row. Shift-click extends from `rangeAnchor`. A plain click opens the detail.
+    @State private var markedIDs: Set<String> = []
+    @State private var rangeAnchor: String?
 
     private var selected: ReceivedNotice? {
         guard let selectedID else { return nil }
         return history.items.first { $0.id == selectedID }
+    }
+
+    private var markedNotices: [ReceivedNotice] {
+        history.items.filter { markedIDs.contains($0.id) }
     }
 
     var body: some View {
@@ -258,25 +301,63 @@ struct MessageListView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List {
-                    ForEach(history.items) { item in
-                        Button {
-                            selectedID = item.id
-                        } label: {
-                            messageRow(item)
-                        }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            Button(EverydayCopy.clearHistory, role: .destructive) {
-                                DispatchQueue.main.async { confirmClearHistory() }
-                            }
-                        }
-                    }
-                }
-                .listStyle(.inset)
+                messageList
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if selected == nil, markedNotices.count > 1 {
+                batchBar
+            }
+        }
+        .padding(.top, WindowChrome.topInset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(nsColor: .windowBackgroundColor))
         .onAppear { history.importDelivered() }
+    }
+
+    private var messageList: some View {
+        List {
+            ForEach(history.items) { item in
+                ZStack(alignment: .leading) {
+                    RowClicker(
+                        onLeft: { flags in openOrMark(item, flags: flags) },
+                        menuItems: { menuItems(for: item) }
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    messageRow(item)
+                        .allowsHitTesting(false)
+                }
+                .listRowBackground(rowBackground(item))
+            }
+        }
+        .listStyle(.inset)
+    }
+
+    private var batchBar: some View {
+        HStack(spacing: 0) {
+            RedTitleButton(title: EverydayCopy.deleteNotice, bordered: false, action: deleteMarked)
+                .frame(minWidth: 72)
+            Divider()
+                .frame(height: 16)
+                .padding(.horizontal, 4)
+            Button(EverydayCopy.copyText, action: copyMarked)
+                .buttonStyle(.borderless)
+                .frame(minWidth: 72)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .batchGlass()
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
+    private func rowBackground(_ item: ReceivedNotice) -> some View {
+        if markedIDs.contains(item.id) {
+            Color.accentColor.opacity(0.22)
+        } else {
+            Color.clear
+        }
     }
 
     private func messageRow(_ item: ReceivedNotice) -> some View {
@@ -366,14 +447,14 @@ struct MessageListView: View {
 
             Divider()
             HStack(spacing: 8) {
+                RedTitleButton(title: EverydayCopy.deleteNotice, bordered: true) {
+                    deleteNotice(item)
+                    selectedID = nil
+                }
+                Spacer(minLength: 8)
                 Button(EverydayCopy.copyText) { copyNotice(item) }
                 if NoticeLink.openableURL(from: item.url) != nil {
                     Button(EverydayCopy.openLink) { openNoticeLink(item) }
-                }
-                Spacer(minLength: 8)
-                Button(EverydayCopy.deleteNotice, role: .destructive) {
-                    history.delete(id: item.id)
-                    selectedID = nil
                 }
             }
             .padding(.horizontal, 16)
@@ -397,7 +478,12 @@ struct MessageListView: View {
         alert.alertStyle = .warning
         alert.addButton(withTitle: EverydayCopy.cancel)
         alert.addButton(withTitle: EverydayCopy.clearHistory)
-        let clear = { self.history.clear(); self.selectedID = nil }
+        let clear = {
+            self.history.clear()
+            self.selectedID = nil
+            self.markedIDs.removeAll()
+            self.rangeAnchor = nil
+        }
         if let window = NSApp.keyWindow ?? NSApp.mainWindow {
             alert.beginSheetModal(for: window) { response in
                 guard response == .alertSecondButtonReturn else { return }
@@ -437,15 +523,98 @@ struct MessageListView: View {
     }
 
     private func copyNotice(_ item: ReceivedNotice) {
-        let text = [item.title, item.subtitle, item.body]
+        let text = noticeText(item)
+        guard !text.isEmpty else { return }
+        writePasteboard(text)
+    }
+
+    private func copyMarked() {
+        let text = markedNotices.map(noticeText).filter { !$0.isEmpty }.joined(separator: "\n\n")
+        guard !text.isEmpty else { return }
+        writePasteboard(text)
+    }
+
+    private func noticeText(_ item: ReceivedNotice) -> String {
+        [item.title, item.subtitle, item.body]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
             .joined(separator: "\n")
-        guard !text.isEmpty else { return }
+    }
+
+    private func writePasteboard(_ text: String) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
     }
+
+    private func deleteNotice(_ item: ReceivedNotice) {
+        history.delete(id: item.id)
+        markedIDs.remove(item.id)
+        if rangeAnchor == item.id {
+            rangeAnchor = markedIDs.first
+        }
+    }
+
+    private func deleteMarked() {
+        let ids = Set(markedNotices.map(\.id))
+        history.delete(ids: ids)
+        markedIDs.subtract(ids)
+        if let rangeAnchor, !markedIDs.contains(rangeAnchor) {
+            self.rangeAnchor = markedIDs.first
+        }
+    }
+
+    private func openOrMark(_ item: ReceivedNotice, flags: NSEvent.ModifierFlags) {
+        if flags.contains(.command), flags.contains(.shift) {
+            markedIDs.formUnion(rangeIDs(through: item.id))
+            if rangeAnchor == nil { rangeAnchor = item.id }
+            return
+        }
+        if flags.contains(.command) {
+            if markedIDs.contains(item.id) {
+                markedIDs.remove(item.id)
+            } else {
+                markedIDs.insert(item.id)
+            }
+            rangeAnchor = item.id
+            return
+        }
+        if flags.contains(.shift) {
+            markedIDs = rangeIDs(through: item.id)
+            if rangeAnchor == nil { rangeAnchor = item.id }
+            return
+        }
+        markedIDs.removeAll()
+        rangeAnchor = nil
+        selectedID = item.id
+    }
+
+    private func rangeIDs(through id: String) -> Set<String> {
+        let ids = history.items.map(\.id)
+        guard let end = ids.firstIndex(of: id) else { return [id] }
+        let anchor = rangeAnchor.flatMap { ids.firstIndex(of: $0) } ?? end
+        let lower = min(anchor, end)
+        let upper = max(anchor, end)
+        return Set(ids[lower...upper])
+    }
+
+    private func menuItems(for item: ReceivedNotice) -> [RowMenuItem] {
+        var items = [
+            RowMenuItem(title: EverydayCopy.copyText) { copyNotice(item) }
+        ]
+        if NoticeLink.openableURL(from: item.url) != nil {
+            items.append(RowMenuItem(title: EverydayCopy.openLink) { openNoticeLink(item) })
+        }
+        items.append(RowMenuItem(title: EverydayCopy.deleteNotice, destructive: true) {
+            deleteNotice(item)
+            if selectedID == item.id { selectedID = nil }
+        })
+        items.append(RowMenuItem(title: EverydayCopy.clearHistory, destructive: true, separatorBefore: true) {
+            DispatchQueue.main.async { confirmClearHistory() }
+        })
+        return items
+    }
+
 }
 
 struct SettingsTabBar: View {
@@ -474,16 +643,17 @@ struct SettingsTabBar: View {
                     if tabs.tab == tab {
                         Capsule()
                             .fill(Color.primary.opacity(0.12))
-                            .padding(2)
+                            .padding(1)
                     }
                 }
             }
         }
-        .padding(3)
-        .frame(width: 276, height: 36)
+        .padding(.horizontal, 2)
+        .padding(.vertical, 1)
+        .frame(width: 268, height: 30)
         .settingsGlassCapsule()
         .fixedSize(horizontal: true, vertical: true)
-        .padding(.top, 12)
+        .padding(.top, 4)
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .center)
     }
@@ -506,6 +676,145 @@ private extension View {
             self.background(.ultraThinMaterial, in: Capsule())
                 .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1))
         }
+    }
+
+    @ViewBuilder
+    func batchGlass() -> some View {
+        if #available(macOS 26.0, *) {
+            self.glassEffect(.regular, in: Capsule())
+        } else {
+            self.background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1))
+        }
+    }
+}
+
+/// Bordered or plain button whose title stays red. A SwiftUI destructive role does not color the label on macOS.
+struct RedTitleButton: NSViewRepresentable {
+    var title: String
+    var bordered = true
+    var action: () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(action: action)
+    }
+
+    func makeNSView(context: Context) -> NSButton {
+        let button = NSButton(title: title, target: context.coordinator, action: #selector(Coordinator.press))
+        button.setButtonType(.momentaryPushIn)
+        button.bezelStyle = bordered ? .rounded : .inline
+        button.isBordered = bordered
+        button.contentTintColor = .systemRed
+        button.setContentHuggingPriority(.required, for: .horizontal)
+        button.setContentCompressionResistancePriority(.required, for: .horizontal)
+        button.attributedTitle = Self.redTitle(title)
+        return button
+    }
+
+    func updateNSView(_ button: NSButton, context: Context) {
+        context.coordinator.action = action
+        button.attributedTitle = Self.redTitle(title)
+        button.isBordered = bordered
+    }
+
+    private static func redTitle(_ title: String) -> NSAttributedString {
+        NSAttributedString(
+            string: title,
+            attributes: [
+                .foregroundColor: NSColor.systemRed,
+                .font: NSFont.systemFont(ofSize: NSFont.systemFontSize)
+            ]
+        )
+    }
+
+    final class Coordinator: NSObject {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action }
+        @objc func press() { action() }
+    }
+}
+
+struct RowMenuItem {
+    var title: String
+    var destructive = false
+    var separatorBefore = false
+    var action: () -> Void
+}
+
+/// Left click reports modifier flags. Right click builds a system menu, so Command-click is not swallowed by a SwiftUI button.
+private struct RowClicker: NSViewRepresentable {
+    var onLeft: (NSEvent.ModifierFlags) -> Void
+    var menuItems: () -> [RowMenuItem]
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onLeft: onLeft, menuItems: menuItems)
+    }
+
+    func makeNSView(context: Context) -> ClickView {
+        let view = ClickView()
+        view.coordinator = context.coordinator
+        return view
+    }
+
+    func updateNSView(_ nsView: ClickView, context: Context) {
+        context.coordinator.onLeft = onLeft
+        context.coordinator.menuItems = menuItems
+        nsView.coordinator = context.coordinator
+    }
+
+    final class Coordinator: NSObject {
+        var onLeft: (NSEvent.ModifierFlags) -> Void
+        var menuItems: () -> [RowMenuItem]
+
+        init(onLeft: @escaping (NSEvent.ModifierFlags) -> Void, menuItems: @escaping () -> [RowMenuItem]) {
+            self.onLeft = onLeft
+            self.menuItems = menuItems
+        }
+
+        @objc func fire(_ sender: NSMenuItem) {
+            (sender.representedObject as? Handler)?.run()
+        }
+
+        func makeMenu() -> NSMenu {
+            let menu = NSMenu()
+            for entry in menuItems() {
+                if entry.separatorBefore {
+                    menu.addItem(.separator())
+                }
+                let item = NSMenuItem(title: entry.title, action: #selector(fire(_:)), keyEquivalent: "")
+                item.target = self
+                item.representedObject = Handler(entry.action)
+                if entry.destructive {
+                    item.attributedTitle = NSAttributedString(
+                        string: entry.title,
+                        attributes: [.foregroundColor: NSColor.systemRed]
+                    )
+                }
+                menu.addItem(item)
+            }
+            return menu
+        }
+    }
+
+    final class Handler: NSObject {
+        let run: () -> Void
+        init(_ run: @escaping () -> Void) { self.run = run }
+    }
+
+    final class ClickView: NSView {
+        weak var coordinator: Coordinator?
+
+        override func mouseDown(with event: NSEvent) {
+            coordinator?.onLeft(event.modifierFlags)
+        }
+
+        override func menu(for event: NSEvent) -> NSMenu? {
+            coordinator?.makeMenu()
+        }
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override var mouseDownCanMoveWindow: Bool { false }
     }
 }
 

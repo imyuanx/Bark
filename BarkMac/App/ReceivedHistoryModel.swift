@@ -51,7 +51,11 @@ final class ReceivedHistoryModel: ObservableObject {
     }
 
     func delete(id: String) {
-        store.delete(id: id)
+        delete(ids: [id])
+    }
+
+    func delete(ids: Set<String>) {
+        store.delete(ids: ids)
         publish()
     }
 

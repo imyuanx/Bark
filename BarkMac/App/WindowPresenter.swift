@@ -1,6 +1,11 @@
 import AppKit
 import SwiftUI
 
+enum WindowChrome {
+    /// Room for the traffic lights after the title bar is hidden.
+    static let topInset: CGFloat = 28
+}
+
 final class PreferenceTabs: ObservableObject {
     enum Tab: Int {
         case notifications
@@ -41,8 +46,8 @@ final class WindowPresenter {
             defer: false
         )
         window.title = "Bark Mac"
-        window.backgroundColor = .windowBackgroundColor
-        window.contentView = NSHostingView(rootView: MessageListView(history: history))
+        prepare(window)
+        window.contentView = MovableHostingView(rootView: MessageListView(history: history))
         window.isReleasedWhenClosed = false
         window.center()
         window.minSize = NSSize(width: 360, height: 320)
@@ -60,8 +65,8 @@ final class WindowPresenter {
             defer: false
         )
         window.title = "Bark Mac 设置"
-        window.backgroundColor = .windowBackgroundColor
-        window.contentView = NSHostingView(
+        prepare(window)
+        window.contentView = MovableHostingView(
             rootView: MainWindowView(
                 model: model,
                 history: history,
@@ -78,14 +83,57 @@ final class WindowPresenter {
         return window
     }
 
+    /// Hides the title text and the title-bar fill. `.titled` stays so the close,
+    /// minimize, and zoom buttons remain, and the background can still drag the window.
+    private func prepare(_ window: NSWindow) {
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
+        window.styleMask.insert(.fullSizeContentView)
+        window.isMovableByWindowBackground = true
+        window.backgroundColor = .windowBackgroundColor
+    }
+
     private func present(_ window: NSWindow) {
+        let alreadyHere = window.isVisible && !window.isMiniaturized && window.isOnActiveSpace
+        if alreadyHere {
+            activate()
+            window.makeKeyAndOrderFront(nil)
+            focus(window)
+            return
+        }
+        // A window already ordered in on another Space makes AppKit switch Spaces
+        // on activate. Joining the active Space for this presentation, then pinning
+        // with moveToActiveSpace, shows it here instead. canJoinAllSpaces is not kept,
+        // so the window does not remain on every Space.
+        let restored = window.collectionBehavior.subtracting([.canJoinAllSpaces, .moveToActiveSpace])
+        window.collectionBehavior = restored.union([.canJoinAllSpaces, .fullScreenAuxiliary])
+        if window.isVisible || window.isMiniaturized {
+            window.orderOut(nil)
+        }
+        activate()
+        window.makeKeyAndOrderFront(nil)
+        focus(window)
+        DispatchQueue.main.async {
+            window.collectionBehavior = restored.union(.moveToActiveSpace)
+        }
+    }
+
+    private func activate() {
         if #available(macOS 14.0, *) {
             NSRunningApplication.current.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
         } else {
             NSApp.activate(ignoringOtherApps: true)
         }
-        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func focus(_ window: NSWindow) {
         window.makeKey()
         window.makeFirstResponder(window.contentView)
     }
+}
+
+/// Empty areas of the SwiftUI content can drag the window. Controls still take their own clicks.
+private final class MovableHostingView<Content: View>: NSHostingView<Content> {
+    override var mouseDownCanMoveWindow: Bool { true }
 }
