@@ -52,4 +52,6 @@ struct CryptoSettings: Codable, Equatable {
 struct SharedSettingsFile: Codable, Equatable {
     var archiveReceived: Bool
     var crypto: CryptoSettings?
+    /// Bundled preset name, without `.caf`. Empty means the system sound.
+    var notificationSound: String?
 }

@@ -71,3 +71,33 @@ enum SoundLibrary {
         return url
     }
 }
+
+/// Which sound an incoming notification should use.
+enum NotificationSoundChoice: Equatable {
+    /// The push named a sound. That name wins over the saved preset.
+    case payload(String)
+    /// No push sound. Use the preset this Mac selected.
+    case preset(String)
+    case system
+
+    /// Top-level `sound`, or `aps.sound` when it is a name or a `{ "name": ... }` dictionary.
+    static func payloadName(in fields: [String: Any]) -> String? {
+        if let sound = fields["sound"] as? String { return sound }
+        guard let aps = fields["aps"] as? [String: Any] else { return nil }
+        if let sound = aps["sound"] as? String { return sound }
+        if let sound = aps["sound"] as? [String: Any] { return sound["name"] as? String }
+        return nil
+    }
+
+    static func choose(payloadSound: String?, savedPreset: String?) -> NotificationSoundChoice {
+        let payload = payloadSound?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !payload.isEmpty, payload.lowercased() != "default" {
+            return .payload(payload)
+        }
+        let saved = savedPreset?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if SoundLibrary.presetNames.contains(saved) {
+            return .preset(saved)
+        }
+        return .system
+    }
+}

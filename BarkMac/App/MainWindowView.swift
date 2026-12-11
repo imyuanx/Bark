@@ -389,7 +389,8 @@ struct MessageListView: View {
                 ZStack(alignment: .leading) {
                     RowClicker(
                         onLeft: { flags in openOrMark(item, flags: flags) },
-                        menuItems: { menuItems(for: item) }
+                        menuItems: { menuItems(for: item) },
+                        showsMenuHighlight: !markedIDs.contains(item.id)
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     messageRow(item)
@@ -1056,6 +1057,8 @@ struct RowMenuItem {
 private struct RowClicker: NSViewRepresentable {
     var onLeft: (NSEvent.ModifierFlags) -> Void
     var menuItems: () -> [RowMenuItem]
+    /// A multi-selected row already has one highlight. Painting again would stack a second shade.
+    var showsMenuHighlight: Bool
 
     func makeCoordinator() -> Coordinator {
         Coordinator(onLeft: onLeft, menuItems: menuItems)
@@ -1064,6 +1067,7 @@ private struct RowClicker: NSViewRepresentable {
     func makeNSView(context: Context) -> ClickView {
         let view = ClickView()
         view.coordinator = context.coordinator
+        view.showsMenuHighlight = showsMenuHighlight
         return view
     }
 
@@ -1071,6 +1075,7 @@ private struct RowClicker: NSViewRepresentable {
         context.coordinator.onLeft = onLeft
         context.coordinator.menuItems = menuItems
         nsView.coordinator = context.coordinator
+        nsView.showsMenuHighlight = showsMenuHighlight
     }
 
     final class Coordinator: NSObject {
@@ -1114,6 +1119,8 @@ private struct RowClicker: NSViewRepresentable {
 
     final class ClickView: NSView {
         weak var coordinator: Coordinator?
+        var showsMenuHighlight = true
+        private var savedSelectionStyle: NSTableView.SelectionHighlightStyle = .none
 
         override func mouseDown(with event: NSEvent) {
             coordinator?.onLeft(event.modifierFlags)
@@ -1129,18 +1136,21 @@ private struct RowClicker: NSViewRepresentable {
             coordinator?.makeMenu()
         }
 
-        /// Drawn immediately, because a context menu tracks inside `rightMouseDown` and blocks SwiftUI updates.
+        /// One fill on the table row. The click view's own layer is left clear so it cannot draw a second, inset shade.
+        /// SwiftUI does not redraw while the menu is tracking, so this paint has to happen here.
         private func setMenuHighlight(_ on: Bool) {
-            let color = on ? NSColor.controlAccentColor.withAlphaComponent(0.24) : nil
-            if let row = enclosingTableRow() {
-                row.backgroundColor = color ?? .clear
-                row.needsDisplay = true
-                row.displayIfNeeded()
+            layer?.backgroundColor = nil
+            guard showsMenuHighlight, let row = enclosingTableRow() else { return }
+            if on {
+                savedSelectionStyle = row.selectionHighlightStyle
+                row.selectionHighlightStyle = .none
+                row.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.22)
+            } else {
+                row.selectionHighlightStyle = savedSelectionStyle
+                row.backgroundColor = .clear
             }
-            wantsLayer = true
-            layer?.backgroundColor = color?.cgColor
-            needsDisplay = true
-            displayIfNeeded()
+            row.needsDisplay = true
+            row.displayIfNeeded()
         }
 
         private func enclosingTableRow() -> NSTableRowView? {

@@ -33,13 +33,20 @@ final class NotificationService: UNNotificationServiceExtension {
         if let group = processed["group"] as? String, !group.isEmpty {
             content.threadIdentifier = group
         }
-        if let sound = processed["sound"] as? String,
-           let container = Self.groupContainer() {
-            let directory = container.appendingPathComponent("Library/Sounds", isDirectory: true)
-            if SoundLibrary.existingFile(named: sound, in: directory) != nil,
-               let name = SoundLibrary.fileName(forPayloadSound: sound) {
-                content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: name))
+        let payloadSound = NotificationSoundChoice.payloadName(in: processed)
+        switch NotificationSoundChoice.choose(payloadSound: payloadSound, savedPreset: settings?.notificationSound) {
+        case let .payload(sound):
+            if let container = Self.groupContainer() {
+                let directory = container.appendingPathComponent("Library/Sounds", isDirectory: true)
+                if SoundLibrary.existingFile(named: sound, in: directory) != nil,
+                   let name = SoundLibrary.fileName(forPayloadSound: sound) {
+                    content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: name))
+                }
             }
+        case let .preset(name):
+            content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: name + ".caf"))
+        case .system:
+            break
         }
         let flag = processed["isarchive"] as? String ?? original["isarchive"] as? String
         if let container = Self.groupContainer(),

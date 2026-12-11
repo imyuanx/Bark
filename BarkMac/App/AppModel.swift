@@ -25,6 +25,8 @@ final class AppModel: ObservableObject {
     @Published var cryptoNote: String?
     @Published private(set) var deviceTokenPreview = ""
     @Published private(set) var soundNames: [String] = []
+    /// Bundled preset chosen as this Mac's notification sound. Empty uses the system sound.
+    @Published var notificationSound: String = ""
     private var deviceToken: String?
 
     var onPreferencesChanged: (() -> Void)?
@@ -81,7 +83,17 @@ final class AppModel: ObservableObject {
             persistServers()
         }
         persistServerKeys()
+        let storedSound = defaults.string(forKey: AppStorageKeys.notificationSound) ?? ""
+        notificationSound = SoundLibrary.presetNames.contains(storedSound) ? storedSound : ""
         refreshSounds()
+        mirrorSharedSettings()
+    }
+
+    /// Selects a bundled preset, or clears it when `name` is already selected or not a preset.
+    func setNotificationSound(_ name: String) {
+        let next = (name == notificationSound || !SoundLibrary.presetNames.contains(name)) ? "" : name
+        notificationSound = next
+        defaults.set(next, forKey: AppStorageKeys.notificationSound)
         mirrorSharedSettings()
     }
 
@@ -339,7 +351,11 @@ final class AppModel: ObservableObject {
     }
 
     func mirrorSharedSettings() {
-        let file = SharedSettingsFile(archiveReceived: archiveReceived, crypto: crypto.problem() == nil ? crypto : nil)
+        let file = SharedSettingsFile(
+            archiveReceived: archiveReceived,
+            crypto: crypto.problem() == nil ? crypto : nil,
+            notificationSound: notificationSound.isEmpty ? nil : notificationSound
+        )
         guard let data = try? JSONEncoder().encode(file) else { return }
         let directory = HistoryLocation.resolvedFileURL().deletingLastPathComponent()
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

@@ -256,9 +256,21 @@ private struct SoundLibrarySheet: View {
             List {
                 ForEach(SoundLibrary.presetNames, id: \.self) { name in
                     HStack(spacing: 8) {
-                        Text(name)
-                            .lineLimit(1)
-                        Spacer(minLength: 8)
+                        Button {
+                            model.setNotificationSound(name)
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(model.notificationSound == name ? Color.accentColor : Color.clear)
+                                    .accessibilityHidden(model.notificationSound != name)
+                                Text(name)
+                                    .lineLimit(1)
+                                Spacer(minLength: 0)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(model.notificationSound == name ? .isSelected : [])
                         Button(EverydayCopy.playSound) {
                             SoundPlayback.playPreset(name)
                         }

@@ -20,7 +20,23 @@ enum SoundPlayback {
         return start(url)
     }
 
-    /// Preview a bundled Bark preset. Incoming pushes still use the system sound for these files.
+    /// Plays the preset this Mac selected when the push does not name its own sound.
+    @discardableResult
+    static func playSavedPreset(userInfo: [AnyHashable: Any], saved: String) -> Bool {
+        var fields = ReceivedUserInfo.normalize(userInfo)
+        if let data = UserDefaults.standard.data(forKey: AppStorageKeys.cryptoSettings),
+           let settings = try? JSONDecoder().decode(CryptoSettings.self, from: data),
+           settings.problem() == nil {
+            fields = PushDecryptor.applying(userInfo: fields, settings: settings)
+        }
+        let named = NotificationSoundChoice.payloadName(in: fields)
+        guard case let .preset(name) = NotificationSoundChoice.choose(payloadSound: named, savedPreset: saved) else {
+            return false
+        }
+        return playPreset(name)
+    }
+
+    /// Preview a bundled Bark preset.
     @discardableResult
     static func playPreset(_ name: String) -> Bool {
         guard SoundLibrary.presetNames.contains(name),

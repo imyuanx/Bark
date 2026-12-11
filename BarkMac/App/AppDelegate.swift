@@ -65,8 +65,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             userInfo: notification.request.content.userInfo,
             directory: model.soundsDirectory()
         )
+        let playedPreset = !playedCustomSound && SoundPlayback.playSavedPreset(
+            userInfo: notification.request.content.userInfo,
+            saved: model.notificationSound
+        )
         var options: UNNotificationPresentationOptions = [.banner, .list, .badge]
-        if !playedCustomSound {
+        if !playedCustomSound && !playedPreset {
             options.insert(.sound)
         }
         completionHandler(options)

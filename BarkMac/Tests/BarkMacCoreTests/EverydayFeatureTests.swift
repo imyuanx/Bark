@@ -104,4 +104,33 @@ final class EverydayFeatureTests: XCTestCase {
         XCTAssertTrue(SoundLibrary.presetNames.contains("bell"))
         XCTAssertTrue(SoundLibrary.presetNames.contains("silence"))
     }
+
+    func testSavedPresetIsUsedOnlyWhenThePushNamesNoSound() throws {
+        XCTAssertEqual(NotificationSoundChoice.choose(payloadSound: nil, savedPreset: "bell"), .preset("bell"))
+        XCTAssertEqual(NotificationSoundChoice.choose(payloadSound: "  ", savedPreset: "bell"), .preset("bell"))
+        XCTAssertEqual(NotificationSoundChoice.choose(payloadSound: "default", savedPreset: "alarm"), .preset("alarm"))
+        XCTAssertEqual(NotificationSoundChoice.choose(payloadSound: "custom", savedPreset: "bell"), .payload("custom"))
+        XCTAssertEqual(
+            NotificationSoundChoice.payloadName(in: ["aps": ["sound": ["name": "horn.caf"]]]),
+            "horn.caf"
+        )
+        XCTAssertEqual(
+            NotificationSoundChoice.choose(
+                payloadSound: NotificationSoundChoice.payloadName(in: ["aps": ["sound": "chime"]]),
+                savedPreset: "bell"
+            ),
+            .payload("chime")
+        )
+        XCTAssertEqual(NotificationSoundChoice.choose(payloadSound: nil, savedPreset: "not-a-preset"), .system)
+        XCTAssertEqual(NotificationSoundChoice.choose(payloadSound: nil, savedPreset: nil), .system)
+        let previous = #"{"archiveReceived":false}"#
+        let decoded = try JSONDecoder().decode(SharedSettingsFile.self, from: Data(previous.utf8))
+        XCTAssertFalse(decoded.archiveReceived)
+        XCTAssertNil(decoded.notificationSound)
+        let encoded = try JSONDecoder().decode(
+            SharedSettingsFile.self,
+            from: JSONEncoder().encode(SharedSettingsFile(archiveReceived: true, crypto: nil, notificationSound: "chime"))
+        )
+        XCTAssertEqual(encoded.notificationSound, "chime")
+    }
 }
