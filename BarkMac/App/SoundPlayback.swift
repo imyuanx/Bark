@@ -1,6 +1,9 @@
 import AppKit
 
 enum SoundPlayback {
+    /// Only one preview or custom file plays at a time.
+    private static var current: NSSound?
+
     @discardableResult
     static func play(userInfo: [AnyHashable: Any], directory: URL) -> Bool {
         var fields = ReceivedUserInfo.normalize(userInfo)
@@ -14,21 +17,32 @@ enum SoundPlayback {
         guard let named, let url = SoundLibrary.existingFile(named: named, in: directory) else {
             return false
         }
-        guard let sound = NSSound(contentsOf: url, byReference: true) else {
-            return false
-        }
-        sound.play()
-        return true
+        return start(url)
     }
 
     /// Preview a bundled Bark preset. Incoming pushes still use the system sound for these files.
     @discardableResult
     static func playPreset(_ name: String) -> Bool {
         guard SoundLibrary.presetNames.contains(name),
-              let url = Bundle.main.url(forResource: name, withExtension: "caf"),
-              let sound = NSSound(contentsOf: url, byReference: true) else {
+              let url = Bundle.main.url(forResource: name, withExtension: "caf") else {
             return false
         }
+        return start(url)
+    }
+
+    /// Preview a file the user added. Stops any preview already playing.
+    @discardableResult
+    static func playFile(_ url: URL) -> Bool {
+        start(url)
+    }
+
+    private static func start(_ url: URL) -> Bool {
+        current?.stop()
+        current = nil
+        guard let sound = NSSound(contentsOf: url, byReference: true) else {
+            return false
+        }
+        current = sound
         sound.play()
         return true
     }

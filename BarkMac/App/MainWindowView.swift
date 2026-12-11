@@ -305,50 +305,63 @@ struct MessageListView: View {
     }
 
     private func messageDetail(_ item: ReceivedNotice) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Button {
-                selectedID = nil
-            } label: {
-                Label(EverydayCopy.allMessages, systemImage: "chevron.backward")
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Button {
+                    selectedID = nil
+                } label: {
+                    Label(EverydayCopy.allMessages, systemImage: "chevron.backward")
+                }
+                .buttonStyle(.borderless)
+                .keyboardShortcut(.cancelAction)
+                Spacer()
             }
-            .buttonStyle(.borderless)
-            .keyboardShortcut(.cancelAction)
+            .padding(.bottom, 16)
 
             Text(heading(item))
                 .font(.title2)
                 .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
             if !item.title.isEmpty && !item.subtitle.isEmpty {
                 Text(item.subtitle)
+                    .font(.title3)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
+                    .padding(.top, 4)
             }
-            if !item.body.isEmpty {
-                ScrollView {
-                    Text(item.body)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 8) {
+                Text(item.receivedAt.formatted(date: .abbreviated, time: .shortened))
+                if let group = item.group {
+                    Text("·")
+                    Text("\(EverydayCopy.groupLabel)\(group)")
                 }
             }
-            if let group = item.group {
-                Text("\(EverydayCopy.groupLabel)\(group)")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .padding(.top, 6)
+
+            Divider()
+                .padding(.vertical, 14)
+
+            ScrollView {
+                Text(item.body.isEmpty ? " " : item.body)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .textSelection(.enabled)
             }
-            Text(item.receivedAt.formatted(date: .abbreviated, time: .shortened))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            .frame(maxHeight: .infinity)
+
             HStack(spacing: 8) {
                 Button(EverydayCopy.copyText) { copyNotice(item) }
                 if NoticeLink.openableURL(from: item.url) != nil {
                     Button(EverydayCopy.openLink) { openNoticeLink(item) }
                 }
+                Spacer()
                 Button(EverydayCopy.deleteNotice, role: .destructive) {
                     history.delete(id: item.id)
                     selectedID = nil
                 }
             }
-            Spacer(minLength: 0)
+            .padding(.top, 16)
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -437,23 +450,26 @@ struct SettingsTabBar: View {
                     Text(title)
                         .font(.system(size: NSFont.systemFontSize, weight: tabs.tab == tab ? .semibold : .regular))
                         .foregroundStyle(.primary)
-                        .frame(maxWidth: .infinity, minHeight: 28)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .buttonStyle(SegmentHitStyle())
-                .frame(maxWidth: .infinity, minHeight: 28)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
                     if tabs.tab == tab {
-                        Capsule().fill(Color.primary.opacity(0.10))
+                        Capsule()
+                            .fill(Color.primary.opacity(0.12))
+                            .padding(2)
                     }
                 }
             }
         }
         .padding(3)
+        .frame(width: 276, height: 36)
         .settingsGlassCapsule()
-        .frame(width: 280)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
-        .frame(maxWidth: .infinity)
+        .fixedSize(horizontal: true, vertical: true)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 }
 

@@ -79,11 +79,13 @@ final class WindowPresenter {
     }
 
     private func present(_ window: NSWindow) {
-        window.makeKeyAndOrderFront(nil)
         if #available(macOS 14.0, *) {
-            NSApp.activate()
+            NSRunningApplication.current.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
         } else {
             NSApp.activate(ignoringOtherApps: true)
         }
+        window.makeKeyAndOrderFront(nil)
+        window.makeKey()
+        window.makeFirstResponder(window.contentView)
     }
 }

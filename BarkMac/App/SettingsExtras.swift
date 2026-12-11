@@ -7,6 +7,8 @@ struct SettingsExtras: View {
     @ObservedObject var model: AppModel
     @ObservedObject var history: ReceivedHistoryModel
     @State private var backupNote = ""
+    @State private var presetSound = SoundLibrary.presetNames.first ?? ""
+    @State private var customSound = ""
 
     var body: some View {
         Section {
@@ -35,36 +37,36 @@ struct SettingsExtras: View {
         }
 
         Section {
-            ForEach(SoundLibrary.presetNames, id: \.self) { name in
-                HStack {
-                    Text(name)
-                    Spacer()
-                    Button(EverydayCopy.playSound) { SoundPlayback.playPreset(name) }
+            HStack(spacing: 8) {
+                Picker(EverydayCopy.builtinSounds, selection: $presetSound) {
+                    ForEach(SoundLibrary.presetNames, id: \.self) { name in
+                        Text(name).tag(name)
+                    }
                 }
+                Button(EverydayCopy.playSound) {
+                    SoundPlayback.playPreset(presetSound)
+                }
+                .disabled(presetSound.isEmpty)
             }
-        } header: {
-            Text(EverydayCopy.builtinSounds)
-        }
-
-        Section {
-            if model.soundNames.isEmpty {
-                Text(EverydayCopy.noSounds)
-                    .foregroundStyle(.secondary)
-            } else {
-                ForEach(model.soundNames, id: \.self) { name in
-                    HStack {
-                        Text(name)
-                        Spacer()
-                        Button(EverydayCopy.playSound) { playCustom(name) }
-                    }
-                    .contextMenu {
-                        Button(EverydayCopy.deleteNotice) { model.removeSound(name) }
+            HStack(spacing: 8) {
+                Picker(EverydayCopy.mySounds, selection: $customSound) {
+                    Text(EverydayCopy.noSounds).tag("")
+                    ForEach(model.soundNames, id: \.self) { name in
+                        Text(name).tag(name)
                     }
                 }
+                Button(EverydayCopy.playSound) { playCustom(customSound) }
+                    .disabled(customSound.isEmpty)
+                Button(EverydayCopy.deleteNotice) {
+                    let name = customSound
+                    customSound = ""
+                    model.removeSound(name)
+                }
+                .disabled(customSound.isEmpty)
             }
             Button(EverydayCopy.addSound, action: addSound)
         } header: {
-            Text(EverydayCopy.mySounds)
+            Text(EverydayCopy.soundsSection)
         }
 
         Section {
@@ -104,11 +106,10 @@ struct SettingsExtras: View {
     }
 
     private func playCustom(_ name: String) {
-        guard let url = SoundLibrary.existingFile(named: name, in: model.soundsDirectory()),
-              let sound = NSSound(contentsOf: url, byReference: true) else {
+        guard let url = SoundLibrary.existingFile(named: name, in: model.soundsDirectory()) else {
             return
         }
-        sound.play()
+        SoundPlayback.playFile(url)
     }
 
     private func addSound() {
