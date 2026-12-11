@@ -392,35 +392,56 @@ struct MessageListView: View {
         .background(EmptyListClick(onEmpty: clearMarks))
     }
 
-    /// One short capsule. Glass is a background only, so it cannot take the clicks or grow over the list.
+    /// Cancel is a glass circle at the left. Delete and copy stay in the centered capsule.
     private var selectionBar: some View {
-        HStack(spacing: 0) {
-            BarTextButton(title: EverydayCopy.cancel, action: clearMarks)
+        ZStack {
             if markedNotices.count > 1 {
-                selectionDivider
-                BarTextButton(title: EverydayCopy.deleteNotice, red: true, action: confirmDeleteMarked)
-                selectionDivider
-                BarTextButton(title: EverydayCopy.copyText, action: copyMarked)
+                batchBar
+            }
+            HStack(spacing: 0) {
+                GlassIconButton(
+                    systemName: "xmark",
+                    label: EverydayCopy.cancel,
+                    action: clearMarks
+                )
+                Spacer(minLength: 0)
             }
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
+    }
+
+    /// The spacing from 602e43f. Glass is drawn behind the labels so it does not take the click.
+    private var batchBar: some View {
+        HStack(spacing: 0) {
+            Button(action: confirmDeleteMarked) {
+                Text(EverydayCopy.deleteNotice)
+                    .foregroundStyle(Color(nsColor: .systemRed))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Rectangle()
+                .fill(Color.primary.opacity(0.18))
+                .frame(width: 1, height: 14)
+                .allowsHitTesting(false)
+            Button(action: copyMarked) {
+                Text(EverydayCopy.copyText)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
         .frame(height: 32)
         .fixedSize(horizontal: true, vertical: true)
         .background {
-            CapsuleFill()
+            Color.clear
+                .batchGlass()
                 .allowsHitTesting(false)
         }
-        .padding(.top, 8)
-        .padding(.bottom, 12)
-        .frame(maxWidth: .infinity)
-    }
-
-    private var selectionDivider: some View {
-        Rectangle()
-            .fill(Color.primary.opacity(0.18))
-            .frame(width: 1, height: 14)
-            .padding(.horizontal, 2)
-            .allowsHitTesting(false)
     }
 
     @ViewBuilder
@@ -778,8 +799,23 @@ private struct GlassBackButton: View {
     var action: () -> Void
 
     var body: some View {
+        GlassIconButton(
+            systemName: "chevron.backward",
+            label: EverydayCopy.allMessages,
+            action: action
+        )
+        .keyboardShortcut(.cancelAction)
+    }
+}
+
+private struct GlassIconButton: View {
+    var systemName: String
+    var label: String
+    var action: () -> Void
+
+    var body: some View {
         Button(action: action) {
-            Image(systemName: "chevron.backward")
+            Image(systemName: systemName)
                 .font(.system(size: 13, weight: .semibold))
                 .frame(width: 32, height: 32)
                 .contentShape(Rectangle())
@@ -789,8 +825,7 @@ private struct GlassBackButton: View {
         .fixedSize()
         .modifier(CircleGlass())
         .fixedSize()
-        .accessibilityLabel(EverydayCopy.allMessages)
-        .keyboardShortcut(.cancelAction)
+        .accessibilityLabel(label)
     }
 }
 
@@ -917,49 +952,14 @@ private extension View {
         }
     }
 
-}
-
-/// Batch-bar control. An AppKit button stays clickable when a glass background is behind it.
-private struct BarTextButton: NSViewRepresentable {
-    var title: String
-    var red = false
-    var action: () -> Void
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(action: action)
-    }
-
-    func makeNSView(context: Context) -> NSButton {
-        let button = NSButton(title: title, target: context.coordinator, action: #selector(Coordinator.press))
-        button.setButtonType(.momentaryPushIn)
-        button.bezelStyle = .inline
-        button.isBordered = false
-        button.font = .systemFont(ofSize: NSFont.systemFontSize)
-        button.attributedTitle = Self.title(title, red: red)
-        button.setContentHuggingPriority(.required, for: .horizontal)
-        button.setContentHuggingPriority(.required, for: .vertical)
-        return button
-    }
-
-    func updateNSView(_ button: NSButton, context: Context) {
-        context.coordinator.action = action
-        button.attributedTitle = Self.title(title, red: red)
-    }
-
-    private static func title(_ title: String, red: Bool) -> NSAttributedString {
-        var attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: NSFont.systemFontSize)
-        ]
-        if red {
-            attributes[.foregroundColor] = NSColor.systemRed
+    @ViewBuilder
+    func batchGlass() -> some View {
+        if #available(macOS 26.0, *) {
+            self.glassEffect(.regular, in: Capsule())
+        } else {
+            self.background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1))
         }
-        return NSAttributedString(string: title, attributes: attributes)
-    }
-
-    final class Coordinator: NSObject {
-        var action: () -> Void
-        init(action: @escaping () -> Void) { self.action = action }
-        @objc func press() { action() }
     }
 }
 
