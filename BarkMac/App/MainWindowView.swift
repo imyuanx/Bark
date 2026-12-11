@@ -284,6 +284,8 @@ struct MessageListView: View {
     /// Command-click toggles a row. Shift-click extends from `rangeAnchor`. A plain click opens the detail.
     @State private var markedIDs: Set<String> = []
     @State private var rangeAnchor: String?
+    @State private var copyNote: String?
+    @State private var copyNoteToken = 0
 
     private var selected: ReceivedNotice? {
         guard let selectedID else { return nil }
@@ -317,6 +319,14 @@ struct MessageListView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
         .ignoresSafeArea(edges: .top)
+        .overlay(alignment: .bottom) {
+            if copyNote != nil {
+                CopyToast()
+                    .padding(.bottom, 28)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
+        }
         .onAppear { history.importDelivered() }
     }
 
@@ -354,32 +364,23 @@ struct MessageListView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// A short capsule. `fixedSize` keeps Liquid Glass from adopting the height SwiftUI proposes.
+    /// Glass sits behind the controls. A glass effect on the buttons themselves was taking the click.
     private var batchBar: some View {
         HStack(spacing: 0) {
-            Button(action: deleteMarked) {
-                Text(EverydayCopy.deleteNotice)
-                    .foregroundStyle(Color(nsColor: .systemRed))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            BarTextButton(title: EverydayCopy.deleteNotice, red: true, action: deleteMarked)
             Rectangle()
                 .fill(Color.primary.opacity(0.18))
                 .frame(width: 1, height: 14)
-            Button(action: copyMarked) {
-                Text(EverydayCopy.copyText)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+                .padding(.horizontal, 2)
+                .allowsHitTesting(false)
+            BarTextButton(title: EverydayCopy.copyText, red: false, action: copyMarked)
         }
-        .frame(height: 32)
+        .padding(.horizontal, 4)
         .fixedSize(horizontal: true, vertical: true)
-        .batchGlass()
-        .fixedSize(horizontal: true, vertical: true)
+        .background {
+            CapsuleFill()
+                .allowsHitTesting(false)
+        }
     }
 
     @ViewBuilder
@@ -544,15 +545,29 @@ struct MessageListView: View {
     }
 
     private func copyNotice(_ item: ReceivedNotice) {
-        let text = noticeText(item)
-        guard !text.isEmpty else { return }
-        writePasteboard(text)
+        guard writePasteboard(noticeText(item)) else { return }
+        showCopied()
     }
 
     private func copyMarked() {
         let text = markedNotices.map(noticeText).filter { !$0.isEmpty }.joined(separator: "\n\n")
-        guard !text.isEmpty else { return }
-        writePasteboard(text)
+        guard writePasteboard(text) else { return }
+        clearMarks()
+        showCopied()
+    }
+
+    private func showCopied() {
+        copyNoteToken += 1
+        let token = copyNoteToken
+        withAnimation(.easeOut(duration: 0.15)) {
+            copyNote = EverydayCopy.copied
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            guard token == copyNoteToken else { return }
+            withAnimation(.easeOut(duration: 0.2)) {
+                copyNote = nil
+            }
+        }
     }
 
     private func noticeText(_ item: ReceivedNotice) -> String {
@@ -562,10 +577,17 @@ struct MessageListView: View {
             .joined(separator: "\n")
     }
 
-    private func writePasteboard(_ text: String) {
+    /// Returns whether the general pasteboard now holds `text`. An empty string is a failure.
+    private func writePasteboard(_ text: String) -> Bool {
+        guard !text.isEmpty else { return false }
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
+        if !pasteboard.setString(text, forType: .string) {
+            let item = NSPasteboardItem()
+            item.setString(text, forType: .string)
+            guard pasteboard.writeObjects([item]) else { return false }
+        }
+        return pasteboard.string(forType: .string) == text
     }
 
     private func deleteNotice(_ item: ReceivedNotice) {
@@ -832,14 +854,75 @@ private extension View {
         }
     }
 
-    @ViewBuilder
-    func batchGlass() -> some View {
+}
+
+/// Batch-bar control. An AppKit button stays clickable when a glass background is behind it.
+private struct BarTextButton: NSViewRepresentable {
+    var title: String
+    var red = false
+    var action: () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(action: action)
+    }
+
+    func makeNSView(context: Context) -> NSButton {
+        let button = NSButton(title: title, target: context.coordinator, action: #selector(Coordinator.press))
+        button.setButtonType(.momentaryPushIn)
+        button.bezelStyle = .inline
+        button.isBordered = false
+        button.font = .systemFont(ofSize: NSFont.systemFontSize)
+        button.attributedTitle = Self.title(title, red: red)
+        button.setContentHuggingPriority(.required, for: .horizontal)
+        button.setContentHuggingPriority(.required, for: .vertical)
+        return button
+    }
+
+    func updateNSView(_ button: NSButton, context: Context) {
+        context.coordinator.action = action
+        button.attributedTitle = Self.title(title, red: red)
+    }
+
+    private static func title(_ title: String, red: Bool) -> NSAttributedString {
+        var attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        ]
+        if red {
+            attributes[.foregroundColor] = NSColor.systemRed
+        }
+        return NSAttributedString(string: title, attributes: attributes)
+    }
+
+    final class Coordinator: NSObject {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action }
+        @objc func press() { action() }
+    }
+}
+
+private struct CapsuleFill: View {
+    var body: some View {
         if #available(macOS 26.0, *) {
-            self.glassEffect(.regular, in: Capsule())
+            Color.clear.glassEffect(.regular, in: Capsule())
         } else {
-            self.background(.ultraThinMaterial, in: Capsule())
+            Capsule()
+                .fill(.ultraThinMaterial)
                 .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1))
         }
+    }
+}
+
+private struct CopyToast: View {
+    var body: some View {
+        Text(EverydayCopy.copied)
+            .font(.callout)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .fixedSize()
+            .background {
+                CapsuleFill()
+                    .allowsHitTesting(false)
+            }
     }
 }
 
