@@ -44,6 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     func application(_ application: NSApplication, didReceiveRemoteNotification userInfo: [String: Any]) {
         history.recordRemote(userInfo)
+        SoundPlayback.play(userInfo: userInfo, directory: model.soundsDirectory())
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -59,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         history.record(notification: notification)
+        SoundPlayback.play(userInfo: notification.request.content.userInfo, directory: model.soundsDirectory())
         completionHandler([.banner, .list, .sound, .badge])
     }
 

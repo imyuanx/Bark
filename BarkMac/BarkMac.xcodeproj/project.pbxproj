@@ -7,137 +7,202 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AC0000000000000000000039 /* APNsTokenClient.swift in Sources */ = {
+		AC0000000000000000000042 /* APNsTokenClient.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000013 /* APNsTokenClient.swift */;
 		};
-		AC000000000000000000003A /* AppDelegate.swift in Sources */ = {
+		AC0000000000000000000043 /* AppDelegate.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000014 /* AppDelegate.swift */;
 		};
-		AC000000000000000000003B /* AppModel.swift in Sources */ = {
+		AC0000000000000000000044 /* AppModel.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000015 /* AppModel.swift */;
 		};
-		AC000000000000000000003C /* LiveBarkRegisterTransport.swift in Sources */ = {
+		AC0000000000000000000045 /* LiveBarkRegisterTransport.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000016 /* LiveBarkRegisterTransport.swift */;
 		};
-		AC000000000000000000003D /* LoginItemPolicy.swift in Sources */ = {
+		AC0000000000000000000046 /* LoginItemPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000017 /* LoginItemPolicy.swift */;
 		};
-		AC000000000000000000003E /* MacNotificationSDKProbe.swift in Sources */ = {
+		AC0000000000000000000047 /* MacNotificationSDKProbe.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000018 /* MacNotificationSDKProbe.swift */;
 		};
-		AC000000000000000000003F /* main.swift in Sources */ = {
+		AC0000000000000000000048 /* main.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000019 /* main.swift */;
 		};
-		AC0000000000000000000040 /* MainWindowView.swift in Sources */ = {
+		AC0000000000000000000049 /* MainWindowView.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC000000000000000000001A /* MainWindowView.swift */;
 		};
-		AC0000000000000000000041 /* ReceivedHistoryModel.swift in Sources */ = {
+		AC000000000000000000004A /* ReceivedHistoryModel.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = AC000000000000000000001B /* ReceivedHistoryModel.swift */;
 		};
-		AC0000000000000000000042 /* StatusMenuController.swift in Sources */ = {
+		AC000000000000000000004B /* SettingsExtras.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001C /* StatusMenuController.swift */;
+			fileRef = AC000000000000000000001C /* SettingsExtras.swift */;
 		};
-		AC0000000000000000000043 /* WindowPresenter.swift in Sources */ = {
+		AC000000000000000000004C /* SoundPlayback.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001D /* WindowPresenter.swift */;
+			fileRef = AC000000000000000000001D /* SoundPlayback.swift */;
 		};
-		AC0000000000000000000044 /* APNsTokenPolicy.swift in Sources */ = {
+		AC000000000000000000004D /* StatusMenuController.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000020 /* APNsTokenPolicy.swift */;
+			fileRef = AC000000000000000000001E /* StatusMenuController.swift */;
 		};
-		AC0000000000000000000045 /* AddressDraft.swift in Sources */ = {
+		AC000000000000000000004E /* WindowPresenter.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000021 /* AddressDraft.swift */;
+			fileRef = AC000000000000000000001F /* WindowPresenter.swift */;
 		};
-		AC0000000000000000000046 /* AppStorageKeys.swift in Sources */ = {
+		AC000000000000000000004F /* APNsTokenPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000022 /* AppStorageKeys.swift */;
+			fileRef = AC0000000000000000000022 /* APNsTokenPolicy.swift */;
 		};
-		AC0000000000000000000047 /* DeliveryStages.swift in Sources */ = {
+		AC0000000000000000000050 /* AddressDraft.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000023 /* DeliveryStages.swift */;
+			fileRef = AC0000000000000000000023 /* AddressDraft.swift */;
 		};
-		AC0000000000000000000048 /* DockPolicy.swift in Sources */ = {
+		AC0000000000000000000051 /* AppStorageKeys.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000024 /* DockPolicy.swift */;
+			fileRef = AC0000000000000000000024 /* AppStorageKeys.swift */;
 		};
-		AC0000000000000000000049 /* EverydayCopy.swift in Sources */ = {
+		AC0000000000000000000052 /* ArchivePolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000025 /* EverydayCopy.swift */;
+			fileRef = AC0000000000000000000025 /* ArchivePolicy.swift */;
 		};
-		AC000000000000000000004A /* HistoryLocation.swift in Sources */ = {
+		AC0000000000000000000053 /* CryptoSettings.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000026 /* HistoryLocation.swift */;
+			fileRef = AC0000000000000000000026 /* CryptoSettings.swift */;
 		};
-		AC000000000000000000004B /* KeyIsolation.swift in Sources */ = {
+		AC0000000000000000000054 /* DeliveryStages.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000027 /* KeyIsolation.swift */;
+			fileRef = AC0000000000000000000027 /* DeliveryStages.swift */;
 		};
-		AC000000000000000000004C /* NoticeLink.swift in Sources */ = {
+		AC0000000000000000000055 /* DockPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000028 /* NoticeLink.swift */;
+			fileRef = AC0000000000000000000028 /* DockPolicy.swift */;
 		};
-		AC000000000000000000004D /* NotificationPermissionCopy.swift in Sources */ = {
+		AC0000000000000000000056 /* EverydayCopy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000029 /* NotificationPermissionCopy.swift */;
+			fileRef = AC0000000000000000000029 /* EverydayCopy.swift */;
 		};
-		AC000000000000000000004E /* PrivacySummary.swift in Sources */ = {
+		AC0000000000000000000057 /* HistoryLocation.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000002A /* PrivacySummary.swift */;
+			fileRef = AC000000000000000000002A /* HistoryLocation.swift */;
 		};
-		AC000000000000000000004F /* PushLink.swift in Sources */ = {
+		AC0000000000000000000058 /* KeyIsolation.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000002B /* PushLink.swift */;
+			fileRef = AC000000000000000000002B /* KeyIsolation.swift */;
 		};
-		AC0000000000000000000050 /* RegistrationGate.swift in Sources */ = {
+		AC0000000000000000000059 /* NoticeLink.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000002C /* RegistrationGate.swift */;
+			fileRef = AC000000000000000000002C /* NoticeLink.swift */;
 		};
-		AC0000000000000000000051 /* RegistrationPolicy.swift in Sources */ = {
+		AC000000000000000000005A /* NotificationPermissionCopy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000002D /* RegistrationPolicy.swift */;
+			fileRef = AC000000000000000000002D /* NotificationPermissionCopy.swift */;
 		};
-		AC0000000000000000000052 /* ReceivedHistory.swift in Sources */ = {
+		AC000000000000000000005B /* PrivacySummary.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000002E /* ReceivedHistory.swift */;
+			fileRef = AC000000000000000000002E /* PrivacySummary.swift */;
 		};
-		AC0000000000000000000053 /* WindowPolicy.swift in Sources */ = {
+		AC000000000000000000005C /* PushLink.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000002F /* WindowPolicy.swift */;
+			fileRef = AC000000000000000000002F /* PushLink.swift */;
 		};
-		AC0000000000000000000054 /* BarkMacWidget.swift in Sources */ = {
+		AC000000000000000000005D /* RegistrationGate.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000037 /* BarkMacWidget.swift */;
+			fileRef = AC0000000000000000000030 /* RegistrationGate.swift */;
 		};
-		AC0000000000000000000055 /* ReceivedHistory.swift in Sources */ = {
+		AC000000000000000000005E /* RegistrationPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000002E /* ReceivedHistory.swift */;
+			fileRef = AC0000000000000000000031 /* RegistrationPolicy.swift */;
 		};
-		AC0000000000000000000056 /* HistoryLocation.swift in Sources */ = {
+		AC000000000000000000005F /* ReceivedHistory.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000026 /* HistoryLocation.swift */;
+			fileRef = AC0000000000000000000032 /* ReceivedHistory.swift */;
 		};
-		AC0000000000000000000057 /* NoticeLink.swift in Sources */ = {
+		AC0000000000000000000060 /* SavedServers.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000028 /* NoticeLink.swift */;
+			fileRef = AC0000000000000000000033 /* SavedServers.swift */;
 		};
-		AC0000000000000000000064 /* Assets.xcassets in Resources */ = {
+		AC0000000000000000000061 /* SoundLibrary.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC000000000000000000001F /* Assets.xcassets */;
+			fileRef = AC0000000000000000000034 /* SoundLibrary.swift */;
 		};
-		AC0000000000000000000063 /* BarkMacWidget.appex in Embed Foundation Extensions */ = {
+		AC0000000000000000000062 /* WindowPolicy.swift in Sources */ = {
 			isa = PBXBuildFile;
-			fileRef = AC0000000000000000000059 /* BarkMacWidget.appex */;
+			fileRef = AC0000000000000000000035 /* WindowPolicy.swift */;
+		};
+		AC0000000000000000000063 /* PushDecryptor.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000003F /* PushDecryptor.swift */;
+		};
+		AC0000000000000000000064 /* BarkMacWidget.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000003D /* BarkMacWidget.swift */;
+		};
+		AC0000000000000000000065 /* ReceivedHistory.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000032 /* ReceivedHistory.swift */;
+		};
+		AC0000000000000000000066 /* HistoryLocation.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000002A /* HistoryLocation.swift */;
+		};
+		AC0000000000000000000067 /* NoticeLink.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000002C /* NoticeLink.swift */;
+		};
+		AC0000000000000000000074 /* NotificationService.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000040 /* NotificationService.swift */;
+		};
+		AC0000000000000000000075 /* PushDecryptor.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000003F /* PushDecryptor.swift */;
+		};
+		AC0000000000000000000076 /* ReceivedHistory.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000032 /* ReceivedHistory.swift */;
+		};
+		AC0000000000000000000077 /* HistoryLocation.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000002A /* HistoryLocation.swift */;
+		};
+		AC0000000000000000000078 /* NoticeLink.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000002C /* NoticeLink.swift */;
+		};
+		AC0000000000000000000079 /* ArchivePolicy.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000025 /* ArchivePolicy.swift */;
+		};
+		AC000000000000000000007A /* CryptoSettings.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000026 /* CryptoSettings.swift */;
+		};
+		AC000000000000000000007B /* SoundLibrary.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000034 /* SoundLibrary.swift */;
+		};
+		AC0000000000000000000088 /* Assets.xcassets in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000021 /* Assets.xcassets */;
+		};
+		AC0000000000000000000073 /* BarkMacWidget.appex in Embed Foundation Extensions */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000069 /* BarkMacWidget.appex */;
+			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, );};
+		};
+		AC0000000000000000000087 /* BarkMacNotificationService.appex in Embed Foundation Extensions */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000007D /* BarkMacNotificationService.appex */;
 			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, );};
 		};
 /* End PBXBuildFile section */
@@ -150,11 +215,18 @@
 			path = BarkMac.app;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		AC0000000000000000000059 /* BarkMacWidget.appex */ = {
+		AC0000000000000000000069 /* BarkMacWidget.appex */ = {
 			isa = PBXFileReference;
 			explicitFileType = "wrapper.app-extension";
 			includeInIndex = 0;
 			path = BarkMacWidget.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		AC000000000000000000007D /* BarkMacNotificationService.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = BarkMacNotificationService.appex;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
 		AC0000000000000000000013 /* APNsTokenClient.swift */ = {
@@ -211,175 +283,229 @@
 			path = ReceivedHistoryModel.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001C /* StatusMenuController.swift */ = {
+		AC000000000000000000001C /* SettingsExtras.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SettingsExtras.swift;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000001D /* SoundPlayback.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SoundPlayback.swift;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000001E /* StatusMenuController.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = StatusMenuController.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001D /* WindowPresenter.swift */ = {
+		AC000000000000000000001F /* WindowPresenter.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = WindowPresenter.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000020 /* APNsTokenPolicy.swift */ = {
+		AC0000000000000000000022 /* APNsTokenPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = APNsTokenPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000021 /* AddressDraft.swift */ = {
+		AC0000000000000000000023 /* AddressDraft.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AddressDraft.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000022 /* AppStorageKeys.swift */ = {
+		AC0000000000000000000024 /* AppStorageKeys.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = AppStorageKeys.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000023 /* DeliveryStages.swift */ = {
+		AC0000000000000000000025 /* ArchivePolicy.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ArchivePolicy.swift;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000026 /* CryptoSettings.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CryptoSettings.swift;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000027 /* DeliveryStages.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = DeliveryStages.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000024 /* DockPolicy.swift */ = {
+		AC0000000000000000000028 /* DockPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = DockPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000025 /* EverydayCopy.swift */ = {
+		AC0000000000000000000029 /* EverydayCopy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = EverydayCopy.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000026 /* HistoryLocation.swift */ = {
+		AC000000000000000000002A /* HistoryLocation.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = HistoryLocation.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000027 /* KeyIsolation.swift */ = {
+		AC000000000000000000002B /* KeyIsolation.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = KeyIsolation.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000028 /* NoticeLink.swift */ = {
+		AC000000000000000000002C /* NoticeLink.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = NoticeLink.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000029 /* NotificationPermissionCopy.swift */ = {
+		AC000000000000000000002D /* NotificationPermissionCopy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = NotificationPermissionCopy.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002A /* PrivacySummary.swift */ = {
+		AC000000000000000000002E /* PrivacySummary.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = PrivacySummary.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002B /* PushLink.swift */ = {
+		AC000000000000000000002F /* PushLink.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = PushLink.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002C /* RegistrationGate.swift */ = {
+		AC0000000000000000000030 /* RegistrationGate.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = RegistrationGate.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002D /* RegistrationPolicy.swift */ = {
+		AC0000000000000000000031 /* RegistrationPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = RegistrationPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002E /* ReceivedHistory.swift */ = {
+		AC0000000000000000000032 /* ReceivedHistory.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = ReceivedHistory.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000002F /* WindowPolicy.swift */ = {
+		AC0000000000000000000033 /* SavedServers.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SavedServers.swift;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000034 /* SoundLibrary.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SoundLibrary.swift;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000035 /* WindowPolicy.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = WindowPolicy.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000037 /* BarkMacWidget.swift */ = {
+		AC000000000000000000003D /* BarkMacWidget.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = BarkMacWidget.swift;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001E /* Info.plist */ = {
+		AC000000000000000000003F /* PushDecryptor.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PushDecryptor.swift;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000040 /* NotificationService.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = NotificationService.swift;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000020 /* Info.plist */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.xml;
 			path = Info.plist;
 			sourceTree = "<group>";
 		};
-		AC000000000000000000001F /* Assets.xcassets */ = {
+		AC0000000000000000000021 /* Assets.xcassets */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = folder.assetcatalog;
 			path = Assets.xcassets;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000030 /* BarkHTTPShape.swift */ = {
+		AC0000000000000000000036 /* BarkHTTPShape.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = BarkHTTPShape.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000031 /* AppGroup.entitlements.example */ = {
+		AC0000000000000000000037 /* AppGroup.entitlements.example */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text;
 			path = AppGroup.entitlements.example;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000032 /* Local.xcconfig.example */ = {
+		AC0000000000000000000038 /* Local.xcconfig.example */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text;
 			path = Local.xcconfig.example;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000033 /* Push.entitlements.example */ = {
+		AC0000000000000000000039 /* Push.entitlements.example */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text;
 			path = Push.entitlements.example;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000034 /* Unsigned.xcconfig */ = {
+		AC000000000000000000003A /* Unsigned.xcconfig */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.xcconfig;
 			path = Unsigned.xcconfig;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000035 /* Package.swift */ = {
+		AC000000000000000000003B /* Package.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = Package.swift;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000036 /* README.md */ = {
+		AC000000000000000000003C /* README.md */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = net.daringfireball.markdown;
 			path = README.md;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000038 /* Info.plist */ = {
+		AC000000000000000000003E /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000041 /* Info.plist */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.xml;
 			path = Info.plist;
@@ -402,11 +528,13 @@
 			isa = PBXGroup;
 			children = (
 				AC000000000000000000000E /* App */,
-				AC0000000000000000000060 /* Widget */,
+				AC0000000000000000000070 /* Widget */,
+				AC0000000000000000000083 /* NotificationService */,
+				AC0000000000000000000084 /* Shared */,
 				AC0000000000000000000010 /* Sources */,
 				AC0000000000000000000011 /* Signing */,
-				AC0000000000000000000035 /* Package.swift */,
-				AC0000000000000000000036 /* README.md */,
+				AC000000000000000000003B /* Package.swift */,
+				AC000000000000000000003C /* README.md */,
 				AC0000000000000000000012 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -423,21 +551,40 @@
 				AC0000000000000000000019 /* main.swift */,
 				AC000000000000000000001A /* MainWindowView.swift */,
 				AC000000000000000000001B /* ReceivedHistoryModel.swift */,
-				AC000000000000000000001C /* StatusMenuController.swift */,
-				AC000000000000000000001D /* WindowPresenter.swift */,
-				AC000000000000000000001E /* Info.plist */,
-				AC000000000000000000001F /* Assets.xcassets */,
+				AC000000000000000000001C /* SettingsExtras.swift */,
+				AC000000000000000000001D /* SoundPlayback.swift */,
+				AC000000000000000000001E /* StatusMenuController.swift */,
+				AC000000000000000000001F /* WindowPresenter.swift */,
+				AC0000000000000000000020 /* Info.plist */,
+				AC0000000000000000000021 /* Assets.xcassets */,
 			);
 			path = App;
 			sourceTree = "<group>";
 		};
-		AC0000000000000000000060 /* Widget */ = {
+		AC0000000000000000000070 /* Widget */ = {
 			isa = PBXGroup;
 			children = (
-				AC0000000000000000000037 /* BarkMacWidget.swift */,
-				AC0000000000000000000038 /* Info.plist */,
+				AC000000000000000000003D /* BarkMacWidget.swift */,
+				AC000000000000000000003E /* Info.plist */,
 			);
 			path = Widget;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000083 /* NotificationService */ = {
+			isa = PBXGroup;
+			children = (
+				AC0000000000000000000040 /* NotificationService.swift */,
+				AC0000000000000000000041 /* Info.plist */,
+			);
+			path = NotificationService;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000084 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AC000000000000000000003F /* PushDecryptor.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		AC0000000000000000000010 /* Sources */ = {
@@ -451,23 +598,27 @@
 		AC000000000000000000000F /* BarkMacCore */ = {
 			isa = PBXGroup;
 			children = (
-				AC0000000000000000000020 /* APNsTokenPolicy.swift */,
-				AC0000000000000000000021 /* AddressDraft.swift */,
-				AC0000000000000000000022 /* AppStorageKeys.swift */,
-				AC0000000000000000000023 /* DeliveryStages.swift */,
-				AC0000000000000000000024 /* DockPolicy.swift */,
-				AC0000000000000000000025 /* EverydayCopy.swift */,
-				AC0000000000000000000026 /* HistoryLocation.swift */,
-				AC0000000000000000000027 /* KeyIsolation.swift */,
-				AC0000000000000000000028 /* NoticeLink.swift */,
-				AC0000000000000000000029 /* NotificationPermissionCopy.swift */,
-				AC000000000000000000002A /* PrivacySummary.swift */,
-				AC000000000000000000002B /* PushLink.swift */,
-				AC000000000000000000002C /* RegistrationGate.swift */,
-				AC000000000000000000002D /* RegistrationPolicy.swift */,
-				AC000000000000000000002E /* ReceivedHistory.swift */,
-				AC000000000000000000002F /* WindowPolicy.swift */,
-				AC0000000000000000000030 /* BarkHTTPShape.swift */,
+				AC0000000000000000000022 /* APNsTokenPolicy.swift */,
+				AC0000000000000000000023 /* AddressDraft.swift */,
+				AC0000000000000000000024 /* AppStorageKeys.swift */,
+				AC0000000000000000000025 /* ArchivePolicy.swift */,
+				AC0000000000000000000026 /* CryptoSettings.swift */,
+				AC0000000000000000000027 /* DeliveryStages.swift */,
+				AC0000000000000000000028 /* DockPolicy.swift */,
+				AC0000000000000000000029 /* EverydayCopy.swift */,
+				AC000000000000000000002A /* HistoryLocation.swift */,
+				AC000000000000000000002B /* KeyIsolation.swift */,
+				AC000000000000000000002C /* NoticeLink.swift */,
+				AC000000000000000000002D /* NotificationPermissionCopy.swift */,
+				AC000000000000000000002E /* PrivacySummary.swift */,
+				AC000000000000000000002F /* PushLink.swift */,
+				AC0000000000000000000030 /* RegistrationGate.swift */,
+				AC0000000000000000000031 /* RegistrationPolicy.swift */,
+				AC0000000000000000000032 /* ReceivedHistory.swift */,
+				AC0000000000000000000033 /* SavedServers.swift */,
+				AC0000000000000000000034 /* SoundLibrary.swift */,
+				AC0000000000000000000035 /* WindowPolicy.swift */,
+				AC0000000000000000000036 /* BarkHTTPShape.swift */,
 			);
 			path = BarkMacCore;
 			sourceTree = "<group>";
@@ -475,10 +626,10 @@
 		AC0000000000000000000011 /* Signing */ = {
 			isa = PBXGroup;
 			children = (
-				AC0000000000000000000031 /* AppGroup.entitlements.example */,
-				AC0000000000000000000032 /* Local.xcconfig.example */,
-				AC0000000000000000000033 /* Push.entitlements.example */,
-				AC0000000000000000000034 /* Unsigned.xcconfig */,
+				AC0000000000000000000037 /* AppGroup.entitlements.example */,
+				AC0000000000000000000038 /* Local.xcconfig.example */,
+				AC0000000000000000000039 /* Push.entitlements.example */,
+				AC000000000000000000003A /* Unsigned.xcconfig */,
 			);
 			path = Signing;
 			sourceTree = "<group>";
@@ -487,7 +638,8 @@
 			isa = PBXGroup;
 			children = (
 				AC0000000000000000000003 /* BarkMac.app */,
-				AC0000000000000000000059 /* BarkMacWidget.appex */,
+				AC0000000000000000000069 /* BarkMacWidget.appex */,
+				AC000000000000000000007D /* BarkMacNotificationService.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -502,24 +654,25 @@
 				AC0000000000000000000004 /* Sources */,
 				AC0000000000000000000005 /* Frameworks */,
 				AC0000000000000000000006 /* Resources */,
-				AC000000000000000000005C /* Embed Foundation Extensions */,
+				AC000000000000000000006C /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				AC0000000000000000000061 /* PBXTargetDependency */,
+				AC0000000000000000000071 /* PBXTargetDependency */,
+				AC0000000000000000000085 /* PBXTargetDependency */,
 			);
 			name = BarkMac;
 			productName = BarkMac;
 			productReference = AC0000000000000000000003 /* BarkMac.app */;
 			productType = "com.apple.product-type.application";
 		};
-		AC0000000000000000000058 /* BarkMacWidget */ = {
+		AC0000000000000000000068 /* BarkMacWidget */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AC000000000000000000005D /* Build configuration list for PBXNativeTarget "BarkMacWidget" */;
+			buildConfigurationList = AC000000000000000000006D /* Build configuration list for PBXNativeTarget "BarkMacWidget" */;
 			buildPhases = (
-				AC000000000000000000005A /* Sources */,
-				AC000000000000000000005B /* Frameworks */,
+				AC000000000000000000006A /* Sources */,
+				AC000000000000000000006B /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -527,7 +680,23 @@
 			);
 			name = BarkMacWidget;
 			productName = BarkMacWidget;
-			productReference = AC0000000000000000000059 /* BarkMacWidget.appex */;
+			productReference = AC0000000000000000000069 /* BarkMacWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		AC000000000000000000007C /* BarkMacNotificationService */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AC0000000000000000000080 /* Build configuration list for PBXNativeTarget "BarkMacNotificationService" */;
+			buildPhases = (
+				AC000000000000000000007E /* Sources */,
+				AC000000000000000000007F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BarkMacNotificationService;
+			productName = BarkMacNotificationService;
+			productReference = AC000000000000000000007D /* BarkMacNotificationService.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -542,7 +711,10 @@
 					AC0000000000000000000002 = {
 						CreatedOnToolsVersion = 15.0;
 					};
-					AC0000000000000000000058 = {
+					AC0000000000000000000068 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					AC000000000000000000007C = {
 						CreatedOnToolsVersion = 15.0;
 					};
 				};
@@ -562,29 +734,38 @@
 			projectRoot = "";
 			targets = (
 				AC0000000000000000000002 /* BarkMac */,
-				AC0000000000000000000058 /* BarkMacWidget */,
+				AC0000000000000000000068 /* BarkMacWidget */,
+				AC000000000000000000007C /* BarkMacNotificationService */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXContainerItemProxy section */
-		AC0000000000000000000062 /* PBXContainerItemProxy */ = {
+		AC0000000000000000000072 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AC0000000000000000000001 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = AC0000000000000000000058;
+			remoteGlobalIDString = AC0000000000000000000068;
 			remoteInfo = BarkMacWidget;
+		};
+		AC0000000000000000000086 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AC000000000000000000007C;
+			remoteInfo = BarkMacNotificationService;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		AC000000000000000000005C /* Embed Foundation Extensions */ = {
+		AC000000000000000000006C /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				AC0000000000000000000063 /* BarkMacWidget.appex in Embed Foundation Extensions */,
+				AC0000000000000000000073 /* BarkMacWidget.appex in Embed Foundation Extensions */,
+				AC0000000000000000000087 /* BarkMacNotificationService.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -596,7 +777,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AC0000000000000000000064 /* Assets.xcassets in Resources */,
+				AC0000000000000000000088 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -607,59 +788,93 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AC0000000000000000000039 /* APNsTokenClient.swift in Sources */,
-				AC000000000000000000003A /* AppDelegate.swift in Sources */,
-				AC000000000000000000003B /* AppModel.swift in Sources */,
-				AC000000000000000000003C /* LiveBarkRegisterTransport.swift in Sources */,
-				AC000000000000000000003D /* LoginItemPolicy.swift in Sources */,
-				AC000000000000000000003E /* MacNotificationSDKProbe.swift in Sources */,
-				AC000000000000000000003F /* main.swift in Sources */,
-				AC0000000000000000000040 /* MainWindowView.swift in Sources */,
-				AC0000000000000000000041 /* ReceivedHistoryModel.swift in Sources */,
-				AC0000000000000000000042 /* StatusMenuController.swift in Sources */,
-				AC0000000000000000000043 /* WindowPresenter.swift in Sources */,
-				AC0000000000000000000044 /* APNsTokenPolicy.swift in Sources */,
-				AC0000000000000000000045 /* AddressDraft.swift in Sources */,
-				AC0000000000000000000046 /* AppStorageKeys.swift in Sources */,
-				AC0000000000000000000047 /* DeliveryStages.swift in Sources */,
-				AC0000000000000000000048 /* DockPolicy.swift in Sources */,
-				AC0000000000000000000049 /* EverydayCopy.swift in Sources */,
-				AC000000000000000000004A /* HistoryLocation.swift in Sources */,
-				AC000000000000000000004B /* KeyIsolation.swift in Sources */,
-				AC000000000000000000004C /* NoticeLink.swift in Sources */,
-				AC000000000000000000004D /* NotificationPermissionCopy.swift in Sources */,
-				AC000000000000000000004E /* PrivacySummary.swift in Sources */,
-				AC000000000000000000004F /* PushLink.swift in Sources */,
-				AC0000000000000000000050 /* RegistrationGate.swift in Sources */,
-				AC0000000000000000000051 /* RegistrationPolicy.swift in Sources */,
-				AC0000000000000000000052 /* ReceivedHistory.swift in Sources */,
-				AC0000000000000000000053 /* WindowPolicy.swift in Sources */,
+				AC0000000000000000000042 /* APNsTokenClient.swift in Sources */,
+				AC0000000000000000000043 /* AppDelegate.swift in Sources */,
+				AC0000000000000000000044 /* AppModel.swift in Sources */,
+				AC0000000000000000000045 /* LiveBarkRegisterTransport.swift in Sources */,
+				AC0000000000000000000046 /* LoginItemPolicy.swift in Sources */,
+				AC0000000000000000000047 /* MacNotificationSDKProbe.swift in Sources */,
+				AC0000000000000000000048 /* main.swift in Sources */,
+				AC0000000000000000000049 /* MainWindowView.swift in Sources */,
+				AC000000000000000000004A /* ReceivedHistoryModel.swift in Sources */,
+				AC000000000000000000004B /* SettingsExtras.swift in Sources */,
+				AC000000000000000000004C /* SoundPlayback.swift in Sources */,
+				AC000000000000000000004D /* StatusMenuController.swift in Sources */,
+				AC000000000000000000004E /* WindowPresenter.swift in Sources */,
+				AC000000000000000000004F /* APNsTokenPolicy.swift in Sources */,
+				AC0000000000000000000050 /* AddressDraft.swift in Sources */,
+				AC0000000000000000000051 /* AppStorageKeys.swift in Sources */,
+				AC0000000000000000000052 /* ArchivePolicy.swift in Sources */,
+				AC0000000000000000000053 /* CryptoSettings.swift in Sources */,
+				AC0000000000000000000054 /* DeliveryStages.swift in Sources */,
+				AC0000000000000000000055 /* DockPolicy.swift in Sources */,
+				AC0000000000000000000056 /* EverydayCopy.swift in Sources */,
+				AC0000000000000000000057 /* HistoryLocation.swift in Sources */,
+				AC0000000000000000000058 /* KeyIsolation.swift in Sources */,
+				AC0000000000000000000059 /* NoticeLink.swift in Sources */,
+				AC000000000000000000005A /* NotificationPermissionCopy.swift in Sources */,
+				AC000000000000000000005B /* PrivacySummary.swift in Sources */,
+				AC000000000000000000005C /* PushLink.swift in Sources */,
+				AC000000000000000000005D /* RegistrationGate.swift in Sources */,
+				AC000000000000000000005E /* RegistrationPolicy.swift in Sources */,
+				AC000000000000000000005F /* ReceivedHistory.swift in Sources */,
+				AC0000000000000000000060 /* SavedServers.swift in Sources */,
+				AC0000000000000000000061 /* SoundLibrary.swift in Sources */,
+				AC0000000000000000000062 /* WindowPolicy.swift in Sources */,
+				AC0000000000000000000063 /* PushDecryptor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		AC000000000000000000005A /* Sources */ = {
+		AC000000000000000000006A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AC0000000000000000000054 /* BarkMacWidget.swift in Sources */,
-				AC0000000000000000000055 /* ReceivedHistory.swift in Sources */,
-				AC0000000000000000000056 /* HistoryLocation.swift in Sources */,
-				AC0000000000000000000057 /* NoticeLink.swift in Sources */,
+				AC0000000000000000000064 /* BarkMacWidget.swift in Sources */,
+				AC0000000000000000000065 /* ReceivedHistory.swift in Sources */,
+				AC0000000000000000000066 /* HistoryLocation.swift in Sources */,
+				AC0000000000000000000067 /* NoticeLink.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC000000000000000000007E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC0000000000000000000074 /* NotificationService.swift in Sources */,
+				AC0000000000000000000075 /* PushDecryptor.swift in Sources */,
+				AC0000000000000000000076 /* ReceivedHistory.swift in Sources */,
+				AC0000000000000000000077 /* HistoryLocation.swift in Sources */,
+				AC0000000000000000000078 /* NoticeLink.swift in Sources */,
+				AC0000000000000000000079 /* ArchivePolicy.swift in Sources */,
+				AC000000000000000000007A /* CryptoSettings.swift in Sources */,
+				AC000000000000000000007B /* SoundLibrary.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		AC0000000000000000000061 /* PBXTargetDependency */ = {
+		AC0000000000000000000071 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = AC0000000000000000000058 /* BarkMacWidget */;
-			targetProxy = AC0000000000000000000062 /* PBXContainerItemProxy */;
+			target = AC0000000000000000000068 /* BarkMacWidget */;
+			targetProxy = AC0000000000000000000072 /* PBXContainerItemProxy */;
+		};
+		AC0000000000000000000085 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AC000000000000000000007C /* BarkMacNotificationService */;
+			targetProxy = AC0000000000000000000086 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXFrameworksBuildPhase section for the widget is above; this phase is the widget's empty list. */
-		AC000000000000000000005B /* Frameworks */ = {
+		AC000000000000000000006B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC000000000000000000007F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -703,7 +918,7 @@
 		};
 		AC0000000000000000000009 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AC0000000000000000000034 /* Unsigned.xcconfig */;
+			baseConfigurationReference = AC000000000000000000003A /* Unsigned.xcconfig */;
 			buildSettings = {
 
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -726,7 +941,7 @@
 		};
 		AC000000000000000000000A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AC0000000000000000000034 /* Unsigned.xcconfig */;
+			baseConfigurationReference = AC000000000000000000003A /* Unsigned.xcconfig */;
 			buildSettings = {
 
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -747,9 +962,9 @@
 			};
 			name = Release;
 		};
-		AC000000000000000000005E /* Debug */ = {
+		AC000000000000000000006E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AC0000000000000000000034 /* Unsigned.xcconfig */;
+			baseConfigurationReference = AC000000000000000000003A /* Unsigned.xcconfig */;
 			buildSettings = {
 
 				APPLICATION_EXTENSION_API_ONLY = YES;
@@ -771,9 +986,9 @@
 			};
 			name = Debug;
 		};
-		AC000000000000000000005F /* Release */ = {
+		AC000000000000000000006F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = AC0000000000000000000034 /* Unsigned.xcconfig */;
+			baseConfigurationReference = AC000000000000000000003A /* Unsigned.xcconfig */;
 			buildSettings = {
 
 				APPLICATION_EXTENSION_API_ONLY = YES;
@@ -789,6 +1004,54 @@
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BARK_MAC_WIDGET_BUNDLE_ID)";
 				PRODUCT_NAME = BarkMacWidget;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		AC0000000000000000000081 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AC000000000000000000003A /* Unsigned.xcconfig */;
+			buildSettings = {
+
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NotificationService/Info.plist;
+				INFOPLIST_PREPROCESS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BARK_MAC_NSE_BUNDLE_ID)";
+				PRODUCT_NAME = BarkMacNotificationService;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AC0000000000000000000082 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AC000000000000000000003A /* Unsigned.xcconfig */;
+			buildSettings = {
+
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NotificationService/Info.plist;
+				INFOPLIST_PREPROCESS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BARK_MAC_NSE_BUNDLE_ID)";
+				PRODUCT_NAME = BarkMacNotificationService;
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -816,11 +1079,20 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AC000000000000000000005D /* Build configuration list for PBXNativeTarget "BarkMacWidget" */ = {
+		AC000000000000000000006D /* Build configuration list for PBXNativeTarget "BarkMacWidget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				AC000000000000000000005E /* Debug */,
-				AC000000000000000000005F /* Release */,
+				AC000000000000000000006E /* Debug */,
+				AC000000000000000000006F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AC0000000000000000000080 /* Build configuration list for PBXNativeTarget "BarkMacNotificationService" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC0000000000000000000081 /* Debug */,
+				AC0000000000000000000082 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

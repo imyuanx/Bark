@@ -53,6 +53,8 @@ def main() -> None:
             "main.swift",
             "MainWindowView.swift",
             "ReceivedHistoryModel.swift",
+            "SettingsExtras.swift",
+            "SoundPlayback.swift",
             "StatusMenuController.swift",
             "WindowPresenter.swift",
         ],
@@ -60,6 +62,8 @@ def main() -> None:
             "APNsTokenPolicy.swift",
             "AddressDraft.swift",
             "AppStorageKeys.swift",
+            "ArchivePolicy.swift",
+            "CryptoSettings.swift",
             "DeliveryStages.swift",
             "DockPolicy.swift",
             "EverydayCopy.swift",
@@ -72,10 +76,18 @@ def main() -> None:
             "RegistrationGate.swift",
             "RegistrationPolicy.swift",
             "ReceivedHistory.swift",
+            "SavedServers.swift",
+            "SoundLibrary.swift",
             "WindowPolicy.swift",
         ],
         "Widget": [
             "BarkMacWidget.swift",
+        ],
+        "Shared": [
+            "PushDecryptor.swift",
+        ],
+        "NotificationService": [
+            "NotificationService.swift",
         ],
     }
     uncompiled = {
@@ -89,6 +101,7 @@ def main() -> None:
         ],
         "Root": ["Package.swift", "README.md"],
         "Widget": ["Info.plist"],
+        "NotificationService": ["Info.plist"],
     }
 
     file_refs = {}
@@ -99,12 +112,14 @@ def main() -> None:
         "Signing": uncompiled["Signing"],
         "Root": uncompiled["Root"],
         "Widget": compiled["Widget"] + uncompiled["Widget"],
+        "Shared": compiled["Shared"],
+        "NotificationService": compiled["NotificationService"] + uncompiled["NotificationService"],
     }
     for folder, names in listed.items():
         for name in names:
             file_refs[(folder, name)] = ids.next()
 
-    for folder in ("App", "Core"):
+    for folder in ("App", "Core", "Shared"):
         for name in compiled[folder]:
             build_files.append((ids.next(), file_refs[(folder, name)], name, "Sources"))
     widget_sources = [("Widget", "BarkMacWidget.swift"), ("Core", "ReceivedHistory.swift"), ("Core", "HistoryLocation.swift"), ("Core", "NoticeLink.swift")]
@@ -123,6 +138,31 @@ def main() -> None:
     dependency = ids.next()
     proxy = ids.next()
     embed_build = ids.next()
+    nse_sources = [
+        ("NotificationService", "NotificationService.swift"),
+        ("Shared", "PushDecryptor.swift"),
+        ("Core", "ReceivedHistory.swift"),
+        ("Core", "HistoryLocation.swift"),
+        ("Core", "NoticeLink.swift"),
+        ("Core", "ArchivePolicy.swift"),
+        ("Core", "CryptoSettings.swift"),
+        ("Core", "SoundLibrary.swift"),
+    ]
+    nse_build_files = []
+    for folder, name in nse_sources:
+        nse_build_files.append((ids.next(), file_refs[(folder, name)], name, "Sources"))
+    nse_target = ids.next()
+    nse_product = ids.next()
+    nse_sources_phase = ids.next()
+    nse_frameworks_phase = ids.next()
+    nse_config_list = ids.next()
+    nse_debug = ids.next()
+    nse_release = ids.next()
+    nse_group = ids.next()
+    shared_group = ids.next()
+    nse_dependency = ids.next()
+    nse_proxy = ids.next()
+    nse_embed_build = ids.next()
     resource_files = []
     for name in ("Assets.xcassets",):
         resource_files.append((ids.next(), file_refs[("App", name)], name, "Resources"))
@@ -172,6 +212,15 @@ def main() -> None:
         "\t\t\tsourceTree = BUILT_PRODUCTS_DIR;\n"
         "\t\t};\n"
     )
+    file_ref_text.append(
+        f"\t\t{nse_product} /* BarkMacNotificationService.appex */ = {{\n"
+        "\t\t\tisa = PBXFileReference;\n"
+        "\t\t\texplicitFileType = \"wrapper.app-extension\";\n"
+        "\t\t\tincludeInIndex = 0;\n"
+        "\t\t\tpath = BarkMacNotificationService.appex;\n"
+        "\t\t\tsourceTree = BUILT_PRODUCTS_DIR;\n"
+        "\t\t};\n"
+    )
     for folder, names in compiled.items():
         for name in names:
             file_ref_text.append(file_ref(folder, name, kind_for(name)))
@@ -180,7 +229,7 @@ def main() -> None:
             file_ref_text.append(file_ref(folder, name, kind_for(name)))
 
     build_text = []
-    for build_id, ref, name, phase in build_files + widget_build_files + resource_files:
+    for build_id, ref, name, phase in build_files + widget_build_files + nse_build_files + resource_files:
         build_text.append(
             f"\t\t{build_id} /* {name} in {phase} */ = {{\n"
             "\t\t\tisa = PBXBuildFile;\n"
@@ -191,6 +240,13 @@ def main() -> None:
         f"\t\t{embed_build} /* BarkMacWidget.appex in Embed Foundation Extensions */ = {{\n"
         "\t\t\tisa = PBXBuildFile;\n"
         f"\t\t\tfileRef = {widget_product} /* BarkMacWidget.appex */;\n"
+        "\t\t\tsettings = {ATTRIBUTES = (RemoveHeadersOnCopy, );};\n"
+        "\t\t};\n"
+    )
+    build_text.append(
+        f"\t\t{nse_embed_build} /* BarkMacNotificationService.appex in Embed Foundation Extensions */ = {{\n"
+        "\t\t\tisa = PBXBuildFile;\n"
+        f"\t\t\tfileRef = {nse_product} /* BarkMacNotificationService.appex */;\n"
         "\t\t\tsettings = {ATTRIBUTES = (RemoveHeadersOnCopy, );};\n"
         "\t\t};\n"
     )
@@ -207,6 +263,27 @@ def main() -> None:
     widget_source_lines = "".join(
         f"\t\t\t\t{build_id} /* {name} in Sources */,\n" for build_id, _, name, _ in widget_build_files
     )
+    nse_source_lines = "".join(
+        f"\t\t\t\t{build_id} /* {name} in Sources */,\n" for build_id, _, name, _ in nse_build_files
+    )
+    nse_settings = """
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NotificationService/Info.plist;
+				INFOPLIST_PREPROCESS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BARK_MAC_NSE_BUNDLE_ID)";
+				PRODUCT_NAME = BarkMacNotificationService;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+"""
     resource_lines = "".join(
         f"\t\t\t\t{build_id} /* {name} in Resources */,\n" for build_id, _, name, _ in resource_files
     )
@@ -277,6 +354,8 @@ def main() -> None:
 			children = (
 				{app_group} /* App */,
 				{widget_group} /* Widget */,
+				{nse_group} /* NotificationService */,
+				{shared_group} /* Shared */,
 				{sources_group} /* Sources */,
 				{signing_group} /* Signing */,
 				{file_refs[("Root", "Package.swift")]} /* Package.swift */,
@@ -297,6 +376,20 @@ def main() -> None:
 			children = (
 {children("Widget", compiled["Widget"] + uncompiled["Widget"])}			);
 			path = Widget;
+			sourceTree = "<group>";
+		}};
+		{nse_group} /* NotificationService */ = {{
+			isa = PBXGroup;
+			children = (
+{children("NotificationService", compiled["NotificationService"] + uncompiled["NotificationService"])}			);
+			path = NotificationService;
+			sourceTree = "<group>";
+		}};
+		{shared_group} /* Shared */ = {{
+			isa = PBXGroup;
+			children = (
+{children("Shared", compiled["Shared"])}			);
+			path = Shared;
 			sourceTree = "<group>";
 		}};
 		{sources_group} /* Sources */ = {{
@@ -326,6 +419,7 @@ def main() -> None:
 			children = (
 				{product_ref} /* BarkMac.app */,
 				{widget_product} /* BarkMacWidget.appex */,
+				{nse_product} /* BarkMacNotificationService.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -346,6 +440,7 @@ def main() -> None:
 			);
 			dependencies = (
 				{dependency} /* PBXTargetDependency */,
+				{nse_dependency} /* PBXTargetDependency */,
 			);
 			name = BarkMac;
 			productName = BarkMac;
@@ -368,6 +463,22 @@ def main() -> None:
 			productReference = {widget_product} /* BarkMacWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		}};
+		{nse_target} /* BarkMacNotificationService */ = {{
+			isa = PBXNativeTarget;
+			buildConfigurationList = {nse_config_list} /* Build configuration list for PBXNativeTarget "BarkMacNotificationService" */;
+			buildPhases = (
+				{nse_sources_phase} /* Sources */,
+				{nse_frameworks_phase} /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BarkMacNotificationService;
+			productName = BarkMacNotificationService;
+			productReference = {nse_product} /* BarkMacNotificationService.appex */;
+			productType = "com.apple.product-type.app-extension";
+		}};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -381,6 +492,9 @@ def main() -> None:
 						CreatedOnToolsVersion = 15.0;
 					}};
 					{widget_target} = {{
+						CreatedOnToolsVersion = 15.0;
+					}};
+					{nse_target} = {{
 						CreatedOnToolsVersion = 15.0;
 					}};
 				}};
@@ -401,6 +515,7 @@ def main() -> None:
 			targets = (
 				{target_id} /* BarkMac */,
 				{widget_target} /* BarkMacWidget */,
+				{nse_target} /* BarkMacNotificationService */,
 			);
 		}};
 /* End PBXProject section */
@@ -413,6 +528,13 @@ def main() -> None:
 			remoteGlobalIDString = {widget_target};
 			remoteInfo = BarkMacWidget;
 		}};
+		{nse_proxy} /* PBXContainerItemProxy */ = {{
+			isa = PBXContainerItemProxy;
+			containerPortal = {project_id} /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = {nse_target};
+			remoteInfo = BarkMacNotificationService;
+		}};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -423,6 +545,7 @@ def main() -> None:
 			dstSubfolderSpec = 13;
 			files = (
 				{embed_build} /* BarkMacWidget.appex in Embed Foundation Extensions */,
+				{nse_embed_build} /* BarkMacNotificationService.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -454,6 +577,13 @@ def main() -> None:
 {widget_source_lines}			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
+		{nse_sources_phase} /* Sources */ = {{
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+{nse_source_lines}			);
+			runOnlyForDeploymentPostprocessing = 0;
+		}};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -462,10 +592,22 @@ def main() -> None:
 			target = {widget_target} /* BarkMacWidget */;
 			targetProxy = {proxy} /* PBXContainerItemProxy */;
 		}};
+		{nse_dependency} /* PBXTargetDependency */ = {{
+			isa = PBXTargetDependency;
+			target = {nse_target} /* BarkMacNotificationService */;
+			targetProxy = {nse_proxy} /* PBXContainerItemProxy */;
+		}};
 /* End PBXTargetDependency section */
 
 /* Begin PBXFrameworksBuildPhase section for the widget is above; this phase is the widget's empty list. */
 		{widget_frameworks_phase} /* Frameworks */ = {{
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		}};
+		{nse_frameworks_phase} /* Frameworks */ = {{
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -535,6 +677,20 @@ def main() -> None:
 {widget_settings}			}};
 			name = Release;
 		}};
+		{nse_debug} /* Debug */ = {{
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = {file_refs[("Signing", "Unsigned.xcconfig")]} /* Unsigned.xcconfig */;
+			buildSettings = {{
+{nse_settings}			}};
+			name = Debug;
+		}};
+		{nse_release} /* Release */ = {{
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = {file_refs[("Signing", "Unsigned.xcconfig")]} /* Unsigned.xcconfig */;
+			buildSettings = {{
+{nse_settings}			}};
+			name = Release;
+		}};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -561,6 +717,15 @@ def main() -> None:
 			buildConfigurations = (
 				{widget_debug} /* Debug */,
 				{widget_release} /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		}};
+		{nse_config_list} /* Build configuration list for PBXNativeTarget "BarkMacNotificationService" */ = {{
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				{nse_debug} /* Debug */,
+				{nse_release} /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -610,6 +775,20 @@ def main() -> None:
                BlueprintIdentifier = "{widget_target}"
                BuildableName = "BarkMacWidget.appex"
                BlueprintName = "BarkMacWidget"
+               ReferencedContainer = "container:BarkMac.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "{nse_target}"
+               BuildableName = "BarkMacNotificationService.appex"
+               BlueprintName = "BarkMacNotificationService"
                ReferencedContainer = "container:BarkMac.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>

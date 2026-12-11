@@ -1,0 +1,64 @@
+import Foundation
+
+/// Custom notification sounds copied into a directory this app controls.
+enum SoundLibrary {
+    static let allowedExtensions = ["caf", "aiff", "wav"]
+
+    static func isAllowedFile(_ url: URL) -> Bool {
+        allowedExtensions.contains(url.pathExtension.lowercased())
+    }
+
+    /// Turns a payload `sound` into a file name. A name with no extension gets `.caf`.
+    static func fileName(forPayloadSound sound: String) -> String? {
+        let trimmed = sound.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !trimmed.contains("/"), !trimmed.contains("..") else {
+            return nil
+        }
+        if (trimmed as NSString).pathExtension.isEmpty {
+            return trimmed + ".caf"
+        }
+        return trimmed
+    }
+
+    static func names(in directory: URL, fileManager: FileManager = .default) -> [String] {
+        guard let found = try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else {
+            return []
+        }
+        return found
+            .filter { isAllowedFile($0) }
+            .map(\.lastPathComponent)
+            .sorted()
+    }
+
+    static func install(from source: URL, into directory: URL, fileManager: FileManager = .default) throws -> String {
+        guard isAllowedFile(source) else {
+            throw CocoaError(.fileReadUnsupportedScheme)
+        }
+        let name = source.lastPathComponent
+        guard fileName(forPayloadSound: name) != nil else {
+            throw CocoaError(.fileReadInvalidFileName)
+        }
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        let destination = directory.appendingPathComponent(name)
+        if fileManager.fileExists(atPath: destination.path) {
+            try fileManager.removeItem(at: destination)
+        }
+        try fileManager.copyItem(at: source, to: destination)
+        return name
+    }
+
+    static func remove(name: String, from directory: URL, fileManager: FileManager = .default) {
+        guard let safe = fileName(forPayloadSound: name), safe == name || name.hasSuffix(".caf") else {
+            return
+        }
+        let url = directory.appendingPathComponent(name)
+        try? fileManager.removeItem(at: url)
+    }
+
+    static func existingFile(named payloadSound: String, in directory: URL, fileManager: FileManager = .default) -> URL? {
+        guard let name = fileName(forPayloadSound: payloadSound) else { return nil }
+        let url = directory.appendingPathComponent(name)
+        guard fileManager.fileExists(atPath: url.path) else { return nil }
+        return url
+    }
+}

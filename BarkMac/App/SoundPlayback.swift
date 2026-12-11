@@ -1,0 +1,18 @@
+import AppKit
+
+enum SoundPlayback {
+    static func play(userInfo: [AnyHashable: Any], directory: URL) {
+        var fields = ReceivedUserInfo.normalize(userInfo)
+        if let data = UserDefaults.standard.data(forKey: AppStorageKeys.cryptoSettings),
+           let settings = try? JSONDecoder().decode(CryptoSettings.self, from: data),
+           settings.problem() == nil {
+            fields = PushDecryptor.applying(userInfo: fields, settings: settings)
+        }
+        let named = fields["sound"] as? String
+            ?? ((fields["aps"] as? [String: Any])?["sound"] as? String)
+        guard let named, let url = SoundLibrary.existingFile(named: named, in: directory) else {
+            return
+        }
+        NSSound(contentsOf: url, byReference: true)?.play()
+    }
+}

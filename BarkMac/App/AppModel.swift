@@ -17,6 +17,12 @@ final class AppModel: ObservableObject {
     @Published var signingAcknowledged: Bool
     @Published var apnsStage: APNsTokenStage
     @Published var backendStage: BackendStage
+    @Published var savedServers: [String]
+    @Published var archiveReceived: Bool
+    @Published var crypto = CryptoSettings(algorithm: "AES256", mode: "CBC", padding: "pkcs7", key: "", iv: "")
+    @Published var cryptoNote: String?
+    @Published private(set) var deviceTokenPreview = ""
+    @Published private(set) var soundNames: [String] = []
     private var deviceToken: String?
 
     var onPreferencesChanged: (() -> Void)?
@@ -55,7 +61,21 @@ final class AppModel: ObservableObject {
         )
         apnsStage = .notRequested
         backendStage = .notRequested
+        savedServers = Self.storedServers(defaults)
+        archiveReceived = Self.storedBool(
+            defaults, key: AppStorageKeys.archiveReceived, defaultValue: ArchivePolicy.defaultOn
+        )
+        if let stored = Self.storedCrypto(defaults) {
+            crypto = stored
+            cryptoNote = stored.message()
+        }
         deviceToken = nil
+        if !serverAddress.isEmpty {
+            savedServers = SavedServers.adding(serverAddress, to: savedServers)
+            persistServers()
+        }
+        refreshSounds()
+        mirrorSharedSettings()
     }
 
     /// Reads only this app's own key slot. Legacy iOS keys are never consulted.
@@ -102,11 +122,66 @@ final class AppModel: ObservableObject {
             serverAddress = value
             addressDraft = value
             defaults.set(value, forKey: AppStorageKeys.serverAddress)
+            savedServers = SavedServers.adding(value, to: savedServers)
+            persistServers()
             addressError = nil
         case let .rejected(message):
             addressError = message
         }
         continueCompatibleRegistrationIfReady()
+    }
+
+    func selectServer(_ address: String) {
+        addressDraft = address
+        saveDraft()
+    }
+
+    func removeServer(_ address: String) {
+        savedServers = SavedServers.removing(address, from: savedServers)
+        persistServers()
+        if serverAddress == address {
+            addressDraft = ""
+            saveDraft()
+        }
+    }
+
+    func setArchiveReceived(_ value: Bool) {
+        archiveReceived = value
+        defaults.set(value, forKey: AppStorageKeys.archiveReceived)
+        mirrorSharedSettings()
+    }
+
+    func saveCrypto() {
+        cryptoNote = crypto.message()
+        guard crypto.problem() == nil else { return }
+        if let data = try? JSONEncoder().encode(crypto) {
+            defaults.set(data, forKey: AppStorageKeys.cryptoSettings)
+        }
+        mirrorSharedSettings()
+        cryptoNote = nil
+    }
+
+    func copyableDeviceToken() -> String? {
+        let trimmed = deviceToken?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    func installSound(from url: URL) {
+        guard let name = try? SoundLibrary.install(from: url, into: soundsDirectory()) else {
+            return
+        }
+        _ = name
+        refreshSounds()
+    }
+
+    func removeSound(_ name: String) {
+        SoundLibrary.remove(name: name, from: soundsDirectory())
+        refreshSounds()
+    }
+
+    func soundsDirectory() -> URL {
+        let container = HistoryLocation.resolvedFileURL().deletingLastPathComponent()
+        return container.appendingPathComponent("Library/Sounds", isDirectory: true)
     }
 
     /// Requests a token and registers only for the approved self-hosted server,
@@ -187,13 +262,13 @@ final class AppModel: ObservableObject {
         guard !trimmed.isEmpty else {
             return
         }
-        deviceToken = trimmed
+        rememberToken(trimmed)
         apnsStage = .receivedHidden
         continueCompatibleRegistrationIfReady()
     }
 
     func noteAPNsFailure() {
-        deviceToken = nil
+        rememberToken(nil)
         apnsStage = .failed("系统没有返回 token。后端注册没有发送。")
     }
 
@@ -237,6 +312,47 @@ final class AppModel: ObservableObject {
         }
         showDockIcon = true
         defaults.set(true, forKey: AppStorageKeys.showDockIcon)
+    }
+
+    private func persistServers() {
+        if let data = try? JSONEncoder().encode(savedServers) {
+            defaults.set(data, forKey: AppStorageKeys.savedServers)
+        }
+    }
+
+    func mirrorSharedSettings() {
+        let file = SharedSettingsFile(archiveReceived: archiveReceived, crypto: crypto.problem() == nil ? crypto : nil)
+        guard let data = try? JSONEncoder().encode(file) else { return }
+        let directory = HistoryLocation.resolvedFileURL().deletingLastPathComponent()
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try? data.write(to: directory.appendingPathComponent("shared-settings.json"), options: .atomic)
+    }
+
+    private func refreshSounds() {
+        soundNames = SoundLibrary.names(in: soundsDirectory())
+    }
+
+    private func rememberToken(_ token: String?) {
+        let trimmed = token?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        deviceToken = trimmed.isEmpty ? nil : trimmed
+        guard let deviceToken, deviceToken.count > 8 else {
+            deviceTokenPreview = ""
+            return
+        }
+        deviceTokenPreview = "\(deviceToken.prefix(4))…\(deviceToken.suffix(4))"
+    }
+
+    private static func storedServers(_ defaults: UserDefaults) -> [String] {
+        guard let data = defaults.data(forKey: AppStorageKeys.savedServers),
+              let list = try? JSONDecoder().decode([String].self, from: data) else {
+            return []
+        }
+        return list
+    }
+
+    private static func storedCrypto(_ defaults: UserDefaults) -> CryptoSettings? {
+        guard let data = defaults.data(forKey: AppStorageKeys.cryptoSettings) else { return nil }
+        return try? JSONDecoder().decode(CryptoSettings.self, from: data)
     }
 
     private static func storedBool(_ defaults: UserDefaults, key: String, defaultValue: Bool) -> Bool {

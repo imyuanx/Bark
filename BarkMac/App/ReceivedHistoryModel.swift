@@ -69,12 +69,20 @@ final class ReceivedHistoryModel: ObservableObject {
         contentBody: String,
         receivedAt: Date
     ) -> Bool {
+        let normalized = ReceivedUserInfo.normalize(userInfo)
+        let archiveOn = Self.archivePreference()
+        let flag = normalized["isarchive"] as? String
+        guard ArchivePolicy.shouldStore(preferenceOn: archiveOn, payloadFlag: flag) else {
+            return false
+        }
+        let processed = PushDecryptor.applying(userInfo: normalized, settings: Self.cryptoSettings())
+        let decrypted = normalized["ciphertext"] != nil
         guard let notice = ReceivedNoticeDraft.make(
-            userInfo: ReceivedUserInfo.normalize(userInfo),
+            userInfo: processed,
             requestIdentifier: requestIdentifier,
-            contentTitle: contentTitle,
-            contentSubtitle: contentSubtitle,
-            contentBody: contentBody,
+            contentTitle: decrypted ? "" : contentTitle,
+            contentSubtitle: decrypted ? "" : contentSubtitle,
+            contentBody: decrypted ? "" : contentBody,
             receivedAt: receivedAt
         ) else {
             return false
@@ -83,6 +91,35 @@ final class ReceivedHistoryModel: ObservableObject {
             publish()
         }
         return true
+    }
+
+    func exportData() -> Data? {
+        store.exportData()
+    }
+
+    func importData(_ data: Data) -> Int? {
+        let count = store.importData(data)
+        if count != nil {
+            publish()
+        }
+        return count
+    }
+
+    private static func archivePreference() -> Bool {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: AppStorageKeys.archiveReceived) != nil else {
+            return ArchivePolicy.defaultOn
+        }
+        return defaults.bool(forKey: AppStorageKeys.archiveReceived)
+    }
+
+    private static func cryptoSettings() -> CryptoSettings? {
+        guard let data = UserDefaults.standard.data(forKey: AppStorageKeys.cryptoSettings),
+              let settings = try? JSONDecoder().decode(CryptoSettings.self, from: data),
+              settings.problem() == nil else {
+            return nil
+        }
+        return settings
     }
 
     private func publish() {

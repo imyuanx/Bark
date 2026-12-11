@@ -28,9 +28,23 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "AC0000000000000000000058"
+               BlueprintIdentifier = "AC0000000000000000000068"
                BuildableName = "BarkMacWidget.appex"
                BlueprintName = "BarkMacWidget"
+               ReferencedContainer = "container:BarkMac.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "AC000000000000000000007C"
+               BuildableName = "BarkMacNotificationService.appex"
+               BlueprintName = "BarkMacNotificationService"
                ReferencedContainer = "container:BarkMac.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>

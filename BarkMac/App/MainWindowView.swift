@@ -214,6 +214,11 @@ struct MainWindowView: View {
                     set: { model.setShowDock($0) }
                 ))
                 .macSwitchToggle()
+                Toggle(EverydayCopy.archiveReceived, isOn: Binding(
+                    get: { model.archiveReceived },
+                    set: { model.setArchiveReceived($0) }
+                ))
+                .macSwitchToggle()
                 if #available(macOS 13.0, *) {
                     Toggle(EverydayCopy.launchAtLogin, isOn: Binding(
                         get: { launchAtLogin },
@@ -221,6 +226,7 @@ struct MainWindowView: View {
                     ))
                     .macSwitchToggle()
                 }
+                SettingsExtras(model: model, history: history)
                 if let launchNote, !launchNote.isEmpty {
                     Text(launchNote)
                         .font(.callout)
@@ -319,6 +325,18 @@ struct MainWindowView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                if !model.savedServers.isEmpty {
+                    Text(EverydayCopy.savedServers)
+                        .font(.headline)
+                        .padding(.top, 4)
+                    ForEach(model.savedServers, id: \.self) { address in
+                        Button(address) { model.selectServer(address) }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button(EverydayCopy.removeServer) { model.removeServer(address) }
+                            }
+                    }
                 }
             }
             VStack(alignment: .leading, spacing: 8) {

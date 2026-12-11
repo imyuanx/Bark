@@ -197,6 +197,26 @@ final class ReceivedHistoryStore {
         persist(items)
     }
 
+    func exportData() -> Data? {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try? encoder.encode(Snapshot(version: 1, items: snapshot()))
+    }
+
+    /// Returns how many rows were new, or nil when the file is not a history export.
+    func importData(_ data: Data) -> Int? {
+        guard let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data) else {
+            return nil
+        }
+        var added = 0
+        for item in snapshot.items {
+            if record(item) {
+                added += 1
+            }
+        }
+        return added
+    }
+
     static func sameDelivery(_ existing: ReceivedNotice, _ incoming: ReceivedNotice) -> Bool {
         if existing.id == incoming.id {
             return true

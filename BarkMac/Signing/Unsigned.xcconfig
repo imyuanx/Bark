@@ -10,5 +10,6 @@ ENABLE_HARDENED_RUNTIME = NO
 PRODUCT_BUNDLE_IDENTIFIER = local.barkmac.unsigned
 BARK_MAC_APP_GROUP = group.me.yuanx.BarkMac
 BARK_MAC_WIDGET_BUNDLE_ID = local.barkmac.unsigned.widget
+BARK_MAC_NSE_BUNDLE_ID = local.barkmac.unsigned.notification
 
 #include? "Local.xcconfig"

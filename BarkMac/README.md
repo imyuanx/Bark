@@ -112,6 +112,10 @@ bash BarkMac/scripts/unsigned-build.sh
 
 没有这些之前，无签名构建可以编出扩展，但不能当成小组件已经能在真机上读到历史。
 
+通知服务扩展用来在横幅出现前解密，并给自定义提示音一个系统能找到的位置。它同样要单独的 App ID，候选 `me.yuanx.BarkMac.NotificationService`，无签名构建用 `local.barkmac.unsigned.notification`。它要和主应用、小组件同一个 App Group，这样才读得到 `shared-settings.json` 和 `Library/Sounds`。现有的 Push 描述文件不包含这个 App ID，也不包含 App Group。扩展自己不需要 Push entitlement。macOS 10.14 起有 `UNNotificationServiceExtension`，系统只在通知会显示并且 `aps.mutable-content` 为 1 时调用它。没有签上这个扩展时，加密和解密仍会在 Bark Mac 自己正在运行时进行；自定义提示音也会由正在运行的应用播放。应用没在运行、扩展又没装上时，横幅里的密文解不开，自定义声音也不会由系统播放。
+
+GitHub Run Id 是官方 iOS 打包信息，这个 Mac 工程没有那一项。关于里显示的是版本号。
+
 ## 回滚
 
 删掉分支，或不要合并这个 PR。变更都在 `BarkMac/`、`.github/workflows/macos-unsigned.yml`、`.gitignore`，以及 README 里指向这里的一小段。iOS / watch 的 target、平台、bundle id、签名、Info.plist、fastlane 和原来的 Tests / TestFlight / 文档部署工作流都没有改。
