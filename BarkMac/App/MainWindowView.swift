@@ -395,22 +395,22 @@ struct MessageListView: View {
         .background(EmptyListClick(onEmpty: clearMarks))
     }
 
-    /// Cancel is a glass circle at the left. Delete and copy stay in the centered capsule.
+    /// The close circle and the delete/copy capsule are one centered group.
     private var selectionBar: some View {
-        ZStack {
-            if markedNotices.count > 1 {
-                batchBar
-            }
-            HStack(spacing: 0) {
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            HStack(alignment: .center, spacing: 8) {
                 GlassIconButton(
                     systemName: "xmark",
                     label: EverydayCopy.cancel,
                     action: clearMarks
                 )
-                Spacer(minLength: 0)
+                if markedNotices.count > 1 {
+                    batchBar
+                }
             }
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 12)
     }
