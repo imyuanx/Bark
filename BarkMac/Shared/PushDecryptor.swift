@@ -66,6 +66,9 @@ enum PushDecryptor {
             options |= CCOptions(kCCOptionECBMode)
         }
         var output = Data(count: data.count + kCCBlockSizeAES128)
+        let outputCapacity = output.count
+        let inputCount = data.count
+        let keyLength = key.count
         var written = 0
         let status = output.withUnsafeMutableBytes { outBytes in
             data.withUnsafeBytes { inBytes in
@@ -76,12 +79,12 @@ enum PushDecryptor {
                             CCAlgorithm(kCCAlgorithmAES),
                             options,
                             keyBytes.baseAddress,
-                            key.count,
+                            keyLength,
                             settings.mode == "ECB" ? nil : ivBytes.baseAddress,
                             inBytes.baseAddress,
-                            data.count,
+                            inputCount,
                             outBytes.baseAddress,
-                            output.count,
+                            outputCapacity,
                             &written
                         )
                     }
