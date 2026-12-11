@@ -8,5 +8,7 @@ CODE_SIGNING_REQUIRED = NO
 CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO
 ENABLE_HARDENED_RUNTIME = NO
 PRODUCT_BUNDLE_IDENTIFIER = local.barkmac.unsigned
+BARK_MAC_APP_GROUP = group.me.yuanx.BarkMac
+BARK_MAC_WIDGET_BUNDLE_ID = local.barkmac.unsigned.widget
 
 #include? "Local.xcconfig"

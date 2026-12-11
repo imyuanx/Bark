@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import UserNotifications
+import WidgetKit
 
 /// Publishes notices captured from the system. The store is the record of
 /// what was delivered; this type only forwards those callbacks onto the main thread.
@@ -85,7 +86,10 @@ final class ReceivedHistoryModel: ObservableObject {
     }
 
     private func publish() {
-        let apply = { self.items = self.store.snapshot() }
+        let apply = {
+            self.items = self.store.snapshot()
+            WidgetCenter.shared.reloadAllTimelines()
+        }
         if Thread.isMainThread {
             apply()
         } else {

@@ -197,6 +197,11 @@ final class PreferenceToolbar: NSObject, NSToolbarDelegate {
         }
     }
 
+    func select(_ tab: PreferenceTabs.Tab) {
+        tabs.tab = tab
+        control.selectedIndex = tab.rawValue
+    }
+
     func install(on window: NSWindow) {
         let toolbar = NSToolbar(identifier: "BarkMacPreferences")
         toolbar.delegate = self
@@ -266,6 +271,12 @@ final class WindowPresenter {
         let window = mainWindow ?? makeMain()
         mainWindow = window
         present(window)
+    }
+
+    /// Widget and notification taps land on the received list.
+    func showHistory() {
+        showMain()
+        toolbar?.select(.history)
     }
 
     private func makeMain() -> NSWindow {

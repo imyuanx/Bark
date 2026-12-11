@@ -46,6 +46,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         history.recordRemote(userInfo)
     }
 
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard urls.contains(where: { $0.scheme?.lowercased() == "barkmac" }) else {
+            return
+        }
+        windows?.showHistory()
+    }
+
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
@@ -61,6 +68,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         history.record(notification: response.notification)
+        let content = response.notification.request.content
+        let notice = ReceivedNoticeDraft.make(
+            userInfo: ReceivedUserInfo.normalize(content.userInfo),
+            requestIdentifier: response.notification.request.identifier,
+            contentTitle: content.title,
+            contentSubtitle: content.subtitle,
+            contentBody: content.body,
+            receivedAt: response.notification.date
+        )
+        if let url = NoticeLink.openableURL(from: notice?.url) {
+            NSWorkspace.shared.open(url)
+        } else {
+            windows?.showHistory()
+        }
         completionHandler()
     }
 

@@ -8,6 +8,8 @@ struct MainWindowView: View {
     let requestPermission: () -> Void
     @State private var copied = false
     @State private var selectedNoticeID: String?
+    @State private var launchAtLogin = false
+    @State private var launchNote: String?
 
     var body: some View {
         Group {
@@ -56,6 +58,11 @@ struct MainWindowView: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
+                    if NoticeLink.openableURL(from: item.url) != nil {
+                        Button(EverydayCopy.openLink) { openNoticeLink(item) }
+                    }
+                    Button(EverydayCopy.copyText) { copyNotice(item) }
+                    Divider()
                     Button(EverydayCopy.deleteNotice, role: .destructive) {
                         history.delete(id: item.id)
                     }
@@ -139,9 +146,15 @@ struct MainWindowView: View {
                 Text(item.receivedAt.formatted(date: .abbreviated, time: .shortened))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Button(EverydayCopy.deleteNotice) {
-                    history.delete(id: item.id)
-                    selectedNoticeID = nil
+                HStack(spacing: 12) {
+                    if NoticeLink.openableURL(from: item.url) != nil {
+                        Button(EverydayCopy.openLink) { openNoticeLink(item) }
+                    }
+                    Button(EverydayCopy.copyText) { copyNotice(item) }
+                    Button(EverydayCopy.deleteNotice) {
+                        history.delete(id: item.id)
+                        selectedNoticeID = nil
+                    }
                 }
             }
             .padding(20)
@@ -201,6 +214,19 @@ struct MainWindowView: View {
                     set: { model.setShowDock($0) }
                 ))
                 .macSwitchToggle()
+                if #available(macOS 13.0, *) {
+                    Toggle(EverydayCopy.launchAtLogin, isOn: Binding(
+                        get: { launchAtLogin },
+                        set: { updateLaunchAtLogin($0) }
+                    ))
+                    .macSwitchToggle()
+                }
+                if let launchNote, !launchNote.isEmpty {
+                    Text(launchNote)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !model.statusNote.isEmpty {
                     Text(model.statusNote)
                         .font(.callout)
@@ -210,6 +236,34 @@ struct MainWindowView: View {
             }
         }
         .macGroupedForm()
+        .onAppear(perform: refreshLaunchAtLogin)
+    }
+
+    private func refreshLaunchAtLogin() {
+        let status = LoginItemPolicy.current()
+        launchAtLogin = status.isOn
+        launchNote = status.note
+    }
+
+    private func updateLaunchAtLogin(_ enabled: Bool) {
+        launchNote = LoginItemPolicy.setEnabled(enabled)
+        launchAtLogin = LoginItemPolicy.current().isOn
+    }
+
+    private func openNoticeLink(_ item: ReceivedNotice) {
+        guard let url = NoticeLink.openableURL(from: item.url) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    private func copyNotice(_ item: ReceivedNotice) {
+        let text = [item.title, item.subtitle, item.body]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
+        guard !text.isEmpty else { return }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
     }
 
     private var notificationsForm: some View {

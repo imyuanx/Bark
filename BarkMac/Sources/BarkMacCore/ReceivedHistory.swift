@@ -11,6 +11,8 @@ struct ReceivedNotice: Codable, Equatable, Identifiable {
     var subtitle: String
     var body: String
     var group: String?
+    /// http or https link from the payload. Other schemes are not stored.
+    var url: String? = nil
     var receivedAt: Date
 }
 
@@ -71,6 +73,7 @@ enum ReceivedNoticeDraft {
             return nil
         }
         let group = nonemptyAny(userInfo["group"])
+        let link = NoticeLink.openableURL(from: nonemptyAny(userInfo["url"]))?.absoluteString
         let payloadID = nonemptyAny(userInfo["id"])
         let requestID = nonempty(requestIdentifier)
         let fingerprint = fingerprint(title: title, subtitle: subtitle, body: body, group: group)
@@ -90,6 +93,7 @@ enum ReceivedNoticeDraft {
             subtitle: subtitle,
             body: body,
             group: group,
+            url: link,
             receivedAt: receivedAt
         )
     }
@@ -145,11 +149,7 @@ final class ReceivedHistoryStore {
     }
 
     static func defaultFileURL() -> URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-        return base
-            .appendingPathComponent("BarkMac", isDirectory: true)
-            .appendingPathComponent("received-notifications.json")
+        HistoryLocation.resolvedFileURL()
     }
 
     func snapshot() -> [ReceivedNotice] {
@@ -228,8 +228,12 @@ final class ReceivedHistoryStore {
         merged.body = prefer(merged.body, incoming.body, replace: overwrite)
         if replaces {
             merged.group = incoming.group ?? merged.group
+            merged.url = incoming.url ?? merged.url
         } else if merged.group == nil {
             merged.group = incoming.group
+        }
+        if merged.url == nil {
+            merged.url = incoming.url
         }
         if incoming.receivedAt > merged.receivedAt {
             merged.receivedAt = incoming.receivedAt

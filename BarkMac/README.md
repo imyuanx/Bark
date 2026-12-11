@@ -2,7 +2,7 @@
 
 原生 macOS 菜单栏应用，和 iOS / watchOS 工程分开。无签名构建没有 Push entitlement，不能向 APNs 要 token。
 
-English summary: this is an AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. The window has four tabs, 消息, 通知, 服务器, and 设置. 消息 lists notifications this Mac has already received, newest first. 设置 has one switch, 在 Dock 中显示. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible until that switch is turned off, and only while the menu-bar icon is installed. When notifications are already allowed and the saved server is exactly bark.yuanx.me, a signed build requests an APNs token and POSTs /register with device_type=macos. Other servers, including api.day.app, are not registered. The old registration switches stay default-off and are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points.
+English summary: this is an AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. The window has four tabs, 消息, 通知, 服务器, and 设置. 消息 lists notifications this Mac has already received, newest first. 设置 has 在 Dock 中显示 and, on macOS 13, 登录时打开. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible until that switch is turned off, and only while the menu-bar icon is installed. A WidgetKit extension shows the same local list. When notifications are already allowed and the saved server is exactly bark.yuanx.me, a signed build requests an APNs token and POSTs /register with device_type=macos. Other servers, including api.day.app, are not registered. The old registration switches stay default-off and are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points.
 
 ## 首版有什么
 
@@ -10,16 +10,23 @@ English summary: this is an AppKit + SwiftUI menu-bar app. It does not change th
 - 复制推送链接只有在本应用自己的 key 非空、并且地址可用时才可点。菜单标题里不放 key。
 - 关闭最后一扇窗口后继续留在菜单栏。窗口里没有这个开关。
 - Dock 图标默认显示。设置页的「在 Dock 中显示」关掉后立刻隐藏，重新打开还记得。菜单栏图标若没有创建出来，仍会把 Dock 图标留在可见状态。
+- macOS 13 起，设置页可以「登录时打开」。默认不打开。系统若要求批准，同一页会写「请到系统设置里允许登录时打开」。
 - 服务器地址保存在本机 `UserDefaults`。保存 `bark.yuanx.me` 且通知已允许时，会接着要 token 并注册。其它地址保存后不注册。还没有本机密钥时写「还没有设备密钥」。官方地址可以保存，界面会写明这台 Mac 不会向它注册。
-- 窗口有消息、通知、服务器和设置四页。消息页是已经收到的通知。设置页只有「在 Dock 中显示」。没有高级页。
+- 窗口有消息、通知、服务器和设置四页。消息页是已经收到的通知。设置页只有 Dock 和登录时打开。没有高级页。点一条带 http 或 https 链接的通知会打开那个链接。
 
 ## 收到的通知
 
 窗口的第一页是「消息」。每一行显示标题和时间，有正文或分组时一并显示。载荷里的 `group` 才算分组。新的在上面。还没有通知时只写「还没有消息」。
 
-点一行可以看完整正文。右键一行可以删除。右键里的「清除全部」会先询问。删除和清除都在消息页上。
+点一行可以看完整正文，也可以复制，或打开 http / https 链接。右键一行可以删除。右键里的「清除全部」会先询问。删除和清除都在消息页上。
 
 记录写在本机 `~/Library/Application Support/BarkMac/received-notifications.json`，重新打开还在。写入来自三处：应用正在运行时的远程通知回调、用户点开通知、以及回到前台时通知中心里还在的通知。静默推送没有可见文字，不进列表。同一条通知从两个回调进来只留一行。这里不向服务器拉历史，也不解密。列表有内容不表示服务端投递已经成功。
+
+## 小组件
+
+通知中心可以加「消息」小组件，有小、中、大三种。小的显示最新一条，中的最多三条，大的最多六条。每条有标题、正文、时间和分组（载荷里有 `group` 时）。没有消息时写「还没有消息」。点小组件会打开 Bark Mac 的消息页（`barkmac://messages`）。
+
+小组件读的是本机同一份列表，不向服务器要历史。应用和扩展都看 Info.plist 里的 `BarkMacAppGroup`。没有 App Group entitlement 时，`containerURL` 为空，应用仍把文件写在 `~/Library/Application Support/BarkMac/received-notifications.json`，小组件读不到那份文件，所以只会显示空状态。签上 App Group 之后，两边改用共享容器，并会把旧文件复制进去一次。
 
 ## 首版没有什么
 
@@ -94,6 +101,16 @@ bash BarkMac/scripts/unsigned-build.sh
 `xcodebuild` 只有带 `-allowProvisioningUpdates` 时才会向 Apple 创建或更新 App ID、描述文件和证书。`signed-build.sh` 不传这个参数，也不传 `-allowProvisioningDeviceRegistration`，并且在 `BARK_MAC_ALLOW_SIGNING=1` 之前直接拒绝。Xcode 图形界面如果打开 Automatically manage signing 且已经登录账号，构建时仍可能注册 bundle id。示例配置因此使用 Manual，并且 `CODE_SIGNING_ALLOWED = NO`。
 
 本地签名最少需要：你自己的 10 位 Team ID，以及查重之后的新 bundle id。证书留在本机钥匙串。不要提供密码或私钥。
+
+小组件还要另外登记。现有的 Push 描述文件只覆盖主应用的推送，不包含小组件的 App ID，也不包含 App Group。需要：
+
+- 主应用 App ID，候选 `me.yuanx.BarkMac`，保留 Push。
+- 小组件 App ID，候选 `me.yuanx.BarkMac.Widget`。无签名构建用的是 `local.barkmac.unsigned.widget`。
+- 两边都打开 App Groups。Developer ID（不经过 Mac App Store）的 entitlement 字符串必须带 Team ID 前缀，示例在 `BarkMac/Signing/AppGroup.entitlements.example`：`$(TeamIdentifierPrefix)group.me.yuanx.BarkMac`。
+- `Local.xcconfig` 里把 `BARK_MAC_APP_GROUP` 设成和 entitlement 完全相同的字符串，并把 `BARK_MAC_WIDGET_BUNDLE_ID` 设成查重后的小组件 bundle id。真实 Team ID 仍只放在这个 gitignore 文件里。
+- 小组件自己的描述文件或签名身份，和主应用同一个 Team。Push 描述文件不能拿来签扩展。
+
+没有这些之前，无签名构建可以编出扩展，但不能当成小组件已经能在真机上读到历史。
 
 ## 回滚
 
