@@ -308,13 +308,11 @@ struct MessageListView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        if selected == nil, markedNotices.count > 1 {
-            batchBar
-                .padding(.top, 8)
-                .padding(.bottom, 12)
-                .frame(maxWidth: .infinity)
+        if selected == nil, !markedNotices.isEmpty {
+            selectionBar
         }
         }
+        .onExitCommand(perform: selectedID == nil && !markedIDs.isEmpty ? { clearMarks() } : nil)
         .padding(.top, WindowChrome.topInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
@@ -339,6 +337,21 @@ struct MessageListView: View {
         }
         .listStyle(.inset)
         .modifier(ListTopMargin())
+        .background(EmptyListClick(onEmpty: clearMarks))
+    }
+
+    /// 取消 stays visible for any selection. Delete and copy appear only once two or more rows are marked.
+    private var selectionBar: some View {
+        HStack(spacing: 16) {
+            Button(EverydayCopy.cancel, action: clearMarks)
+                .buttonStyle(.borderless)
+            if markedNotices.count > 1 {
+                batchBar
+            }
+        }
+        .padding(.top, 8)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity)
     }
 
     /// A short capsule. `fixedSize` keeps Liquid Glass from adopting the height SwiftUI proposes.
@@ -405,22 +418,16 @@ struct MessageListView: View {
 
     private func messageDetail(_ item: ReceivedNotice) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Button {
-                    selectedID = nil
-                } label: {
-                    Label(EverydayCopy.allMessages, systemImage: "chevron.backward")
-                }
-                .buttonStyle(.borderless)
-                .keyboardShortcut(.cancelAction)
+            HStack {
+                GlassBackButton { selectedID = nil }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            Divider()
+            .padding(.horizontal, 16)
+            .padding(.top, 2)
+            .padding(.bottom, 8)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(heading(item))
                         .font(.system(size: 22, weight: .semibold))
                         .textSelection(.enabled)
@@ -430,10 +437,10 @@ struct MessageListView: View {
                             .font(.title3)
                             .foregroundStyle(.secondary)
                             .textSelection(.enabled)
+                            .padding(.top, 4)
                     }
                     HStack(spacing: 8) {
                         Text(item.receivedAt.formatted(date: .abbreviated, time: .shortened))
-                            .foregroundStyle(.secondary)
                         if let group = item.group {
                             Text(group)
                                 .padding(.horizontal, 8)
@@ -441,25 +448,21 @@ struct MessageListView: View {
                                 .background(Color.primary.opacity(0.06), in: Capsule())
                         }
                     }
-                    .font(.callout)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 8)
                     if !item.body.isEmpty {
                         Text(item.body)
-                            .font(.body)
-                            .lineSpacing(4)
+                            .font(.system(size: 15))
+                            .lineSpacing(6)
+                            .foregroundStyle(.primary)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14)
-                            .background(
-                                Color(nsColor: .textBackgroundColor),
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-                            )
+                            .padding(.top, 22)
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 28)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -582,7 +585,13 @@ struct MessageListView: View {
         }
     }
 
-    private func openOrMark(_ item: ReceivedNotice, flags: NSEvent.ModifierFlags) {
+    private func clearMarks() {
+        markedIDs.removeAll()
+        rangeAnchor = nil
+    }
+
+    private func openOrMark(_ item: ReceivedNotice, flags rawFlags: NSEvent.ModifierFlags) {
+        let flags = rawFlags.union(NSEvent.modifierFlags).intersection(.deviceIndependentFlagsMask)
         if flags.contains(.command), flags.contains(.shift) {
             markedIDs.formUnion(rangeIDs(through: item.id))
             if rangeAnchor == nil { rangeAnchor = item.id }
@@ -602,8 +611,11 @@ struct MessageListView: View {
             if rangeAnchor == nil { rangeAnchor = item.id }
             return
         }
-        markedIDs.removeAll()
-        rangeAnchor = nil
+        // A plain click while rows are marked leaves the mode. It does not open the message.
+        if !markedIDs.isEmpty {
+            clearMarks()
+            return
+        }
         selectedID = item.id
     }
 
@@ -674,6 +686,119 @@ struct SettingsTabBar: View {
         .padding(.top, 2)
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .center)
+    }
+}
+
+private struct GlassBackButton: View {
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.backward")
+                .font(.system(size: 13, weight: .semibold))
+                .frame(width: 32, height: 32)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .frame(width: 32, height: 32)
+        .fixedSize()
+        .modifier(CircleGlass())
+        .fixedSize()
+        .accessibilityLabel(EverydayCopy.allMessages)
+        .keyboardShortcut(.cancelAction)
+    }
+}
+
+private struct CircleGlass: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.glassEffect(.regular, in: Circle())
+        } else {
+            content
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().stroke(Color.primary.opacity(0.12), lineWidth: 1))
+        }
+    }
+}
+
+/// Clicks in the list that miss every row. Row clicks are left to `RowClicker`.
+private struct EmptyListClick: NSViewRepresentable {
+    var onEmpty: () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onEmpty: onEmpty)
+    }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView(frame: .zero)
+        context.coordinator.attach(view)
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.onEmpty = onEmpty
+        context.coordinator.attach(nsView)
+    }
+
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+        coordinator.remove()
+    }
+
+    final class Coordinator {
+        var onEmpty: () -> Void
+        private weak var host: NSView?
+        private var monitor: Any?
+
+        init(onEmpty: @escaping () -> Void) {
+            self.onEmpty = onEmpty
+        }
+
+        func attach(_ view: NSView) {
+            host = view
+            guard monitor == nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+                self?.handle(event)
+                return event
+            }
+        }
+
+        func remove() {
+            if let monitor {
+                NSEvent.removeMonitor(monitor)
+            }
+            monitor = nil
+        }
+
+        private func handle(_ event: NSEvent) {
+            guard let host, let window = host.window, event.window === window else { return }
+            let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            guard !flags.contains(.command), !flags.contains(.shift) else { return }
+            guard clickMissesRows(event) else { return }
+            DispatchQueue.main.async { [weak self] in
+                self?.onEmpty()
+            }
+        }
+
+        private func clickMissesRows(_ event: NSEvent) -> Bool {
+            guard let content = event.window?.contentView else { return false }
+            let point = content.convert(event.locationInWindow, from: nil)
+            guard let hit = content.hitTest(point) else { return false }
+            if hit is NSScroller { return false }
+            var view: NSView? = hit
+            var table: NSTableView?
+            while let current = view {
+                if current is NSScroller { return false }
+                if let found = current as? NSTableView {
+                    table = found
+                    break
+                }
+                view = current.superview
+            }
+            guard let table else { return false }
+            let local = table.convert(event.locationInWindow, from: nil)
+            guard table.bounds.contains(local) else { return false }
+            return table.row(at: local) < 0
+        }
     }
 }
 
