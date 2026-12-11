@@ -7,6 +7,8 @@ struct MainWindowView: View {
     @ObservedObject var tabs: PreferenceTabs
     let requestPermission: () -> Void
     @State private var copied = false
+    @State private var addingServer = false
+    @State private var newServerAddress = ""
     @State private var launchAtLogin = false
     @State private var launchNote: String?
 
@@ -110,85 +112,29 @@ struct MainWindowView: View {
 
     private var serverForm: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                serverCard {
-                    Text(EverydayCopy.currentServer)
-                        .font(.headline)
-                    TextField("", text: $model.addressDraft, prompt: Text(EverydayCopy.addressPlaceholder))
-                        .textFieldStyle(.roundedBorder)
-                        .onSubmit { model.saveDraft() }
-                    Text(EverydayCopy.serverSaveHint)
-                        .font(.callout)
+            VStack(alignment: .leading, spacing: 12) {
+                if addingServer {
+                    addServerFields
+                } else {
+                    Button(EverydayCopy.addServer) {
+                        model.addressError = nil
+                        newServerAddress = ""
+                        addingServer = true
+                    }
+                }
+                if model.savedServers.isEmpty {
+                    Text(EverydayCopy.noServers)
                         .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 8) {
-                        Button(EverydayCopy.save) { model.saveDraft() }
-                            .keyboardShortcut(.defaultAction)
-                        if !model.addressDraft.isEmpty || !model.serverAddress.isEmpty {
-                            Button(EverydayCopy.clear, action: clearAddress)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    if let addressError = model.addressError {
-                        Text(addressError)
-                            .font(.callout)
-                            .foregroundStyle(Color(nsColor: .systemRed))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let notice = serverNotice {
-                        Text(notice)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                serverCard {
-                    Text(EverydayCopy.savedServers)
-                        .font(.headline)
-                    if model.savedServers.isEmpty {
-                        Text(EverydayCopy.noSavedServers)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Array(model.savedServers.enumerated()), id: \.element) { index, address in
-                                if index > 0 {
-                                    Divider()
-                                }
-                                Button {
-                                    model.selectServer(address)
-                                } label: {
-                                    HStack(spacing: 8) {
-                                        Text(address)
-                                            .lineLimit(1)
-                                            .truncationMode(.middle)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                        if address == model.serverAddress {
-                                            Image(systemName: "checkmark")
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
-                                    .padding(.vertical, 6)
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                                .contextMenu {
-                                    Button(EverydayCopy.removeServer) { model.removeServer(address) }
-                                }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    serverCard {
+                        ForEach(Array(model.savedServers.enumerated()), id: \.element) { index, address in
+                            if index > 0 {
+                                Divider()
                             }
+                            serverRow(address)
                         }
                     }
-                }
-                serverCard {
-                    Text(EverydayCopy.linkField)
-                        .font(.headline)
-                    if !model.serverAddress.isEmpty {
-                        Text(model.serverAddress)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                    linkLine
                 }
             }
             .padding(.horizontal, 20)
@@ -196,6 +142,75 @@ struct MainWindowView: View {
             .padding(.bottom, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var addServerFields: some View {
+        serverCard {
+            TextField("", text: $newServerAddress, prompt: Text(EverydayCopy.addressPlaceholder))
+                .textFieldStyle(.roundedBorder)
+                .onSubmit(commitNewServer)
+            HStack(spacing: 8) {
+                Button(EverydayCopy.addServer, action: commitNewServer)
+                    .keyboardShortcut(.defaultAction)
+                Button(EverydayCopy.cancel) {
+                    addingServer = false
+                    newServerAddress = ""
+                    model.addressError = nil
+                }
+                Spacer(minLength: 0)
+            }
+            if let addressError = model.addressError {
+                Text(addressError)
+                    .font(.callout)
+                    .foregroundStyle(Color(nsColor: .systemRed))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let notice = EverydayCopy.serverNotice(for: newServerAddress) {
+                Text(notice)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func serverRow(_ address: String) -> some View {
+        let inUse = address == model.serverAddress
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(address)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if inUse {
+                    Text(EverydayCopy.inUse)
+                        .font(.system(size: NSFont.smallSystemFontSize, weight: .semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.accentColor.opacity(0.16), in: Capsule())
+                } else {
+                    Button(EverydayCopy.useServer) {
+                        model.selectServer(address)
+                    }
+                }
+                Button(EverydayCopy.removeServer) {
+                    removeSavedServer(address)
+                }
+            }
+            if inUse {
+                Text(EverydayCopy.activePushLink)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                linkLine
+                if let notice = EverydayCopy.serverNotice(for: address) {
+                    Text(notice)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.vertical, 6)
     }
 
     private func serverCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
@@ -241,17 +256,53 @@ struct MainWindowView: View {
         }
     }
 
-    private var serverNotice: String? {
-        EverydayCopy.serverNotice(for: model.addressDraft) ?? EverydayCopy.serverNotice(for: model.serverAddress)
-    }
-
     private var pushURL: String? {
         PushLink.copyableURL(baseAddress: model.serverAddress, independentKey: model.independentKey)
     }
 
-    private func clearAddress() {
-        model.addressDraft = ""
+    /// Adds a new address and switches to it. An empty field does not clear the server in use.
+    private func commitNewServer() {
+        switch AddressDraft.evaluate(newServerAddress) {
+        case .cleared:
+            model.addressError = "请填写主机名，或完整的 http / https 地址。"
+            return
+        case let .rejected(message):
+            model.addressError = message
+            return
+        case .saved:
+            break
+        }
+        let previous = model.addressDraft
+        model.addressDraft = newServerAddress
         model.saveDraft()
+        if model.addressError != nil {
+            model.addressDraft = previous
+            return
+        }
+        newServerAddress = ""
+        addingServer = false
+    }
+
+    private func removeSavedServer(_ address: String) {
+        guard address == model.serverAddress else {
+            model.removeServer(address)
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = EverydayCopy.removeActiveServer
+        alert.informativeText = EverydayCopy.removeActiveServerNote
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: EverydayCopy.cancel)
+        alert.addButton(withTitle: EverydayCopy.removeServer)
+        let remove = { self.model.removeServer(address) }
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
+            alert.beginSheetModal(for: window) { response in
+                guard response == .alertSecondButtonReturn else { return }
+                remove()
+            }
+        } else if alert.runModal() == .alertSecondButtonReturn {
+            remove()
+        }
     }
 
     private func copy(_ url: String) {
