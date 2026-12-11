@@ -2,23 +2,27 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Folded sections for encryption, sounds, backup, and version.
+/// Encryption, sounds, backup, and version, laid out as grouped settings sections.
 struct SettingsExtras: View {
     @ObservedObject var model: AppModel
     @ObservedObject var history: ReceivedHistoryModel
     @State private var backupNote = ""
 
     var body: some View {
-        DisclosureGroup(EverydayCopy.encryptionSection) {
-            VStack(alignment: .leading, spacing: 8) {
-                picker(EverydayCopy.algorithmField, selection: $model.crypto.algorithm, options: CryptoSettings.algorithms)
-                picker(EverydayCopy.modeField, selection: $model.crypto.mode, options: CryptoSettings.modes)
-                Picker(EverydayCopy.paddingField, selection: $model.crypto.padding) {
-                    Text("PKCS7").tag("pkcs7")
-                    Text(EverydayCopy.paddingNone).tag("noPadding")
-                }
-                SecureField(EverydayCopy.cryptoKeyField, text: $model.crypto.key)
-                TextField(EverydayCopy.ivField, text: $model.crypto.iv)
+        Section {
+            Picker(EverydayCopy.algorithmField, selection: $model.crypto.algorithm) {
+                ForEach(CryptoSettings.algorithms, id: \.self) { Text($0) }
+            }
+            Picker(EverydayCopy.modeField, selection: $model.crypto.mode) {
+                ForEach(CryptoSettings.modes, id: \.self) { Text($0) }
+            }
+            Picker(EverydayCopy.paddingField, selection: $model.crypto.padding) {
+                Text("PKCS7").tag("pkcs7")
+                Text(EverydayCopy.paddingNone).tag("noPadding")
+            }
+            SecureField(EverydayCopy.cryptoKeyField, text: $model.crypto.key)
+            TextField(EverydayCopy.ivField, text: $model.crypto.iv)
+            HStack {
                 Button(EverydayCopy.save) { model.saveCrypto() }
                 if let note = model.cryptoNote, !note.isEmpty {
                     Text(note)
@@ -26,66 +30,85 @@ struct SettingsExtras: View {
                         .foregroundStyle(Color(nsColor: .systemRed))
                 }
             }
-            .padding(.top, 4)
+        } header: {
+            Text(EverydayCopy.encryptionSection)
         }
-        DisclosureGroup(EverydayCopy.soundsSection) {
-            VStack(alignment: .leading, spacing: 8) {
-                if model.soundNames.isEmpty {
-                    Text(EverydayCopy.noSounds)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(model.soundNames, id: \.self) { name in
+
+        Section {
+            ForEach(SoundLibrary.presetNames, id: \.self) { name in
+                HStack {
+                    Text(name)
+                    Spacer()
+                    Button(EverydayCopy.playSound) { SoundPlayback.playPreset(name) }
+                }
+            }
+        } header: {
+            Text(EverydayCopy.builtinSounds)
+        }
+
+        Section {
+            if model.soundNames.isEmpty {
+                Text(EverydayCopy.noSounds)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(model.soundNames, id: \.self) { name in
+                    HStack {
                         Text(name)
-                            .contextMenu {
-                                Button(EverydayCopy.deleteNotice) { model.removeSound(name) }
-                            }
+                        Spacer()
+                        Button(EverydayCopy.playSound) { playCustom(name) }
                     }
-                }
-                Button(EverydayCopy.addSound, action: addSound)
-            }
-            .padding(.top, 4)
-        }
-        DisclosureGroup(EverydayCopy.backupSection) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Button(EverydayCopy.exportMessages, action: exportMessages)
-                    Button(EverydayCopy.importMessages, action: importMessages)
-                }
-                if !backupNote.isEmpty {
-                    Text(backupNote)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(.top, 4)
-        }
-        DisclosureGroup(EverydayCopy.aboutSection) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(EverydayCopy.versionField)
-                    Spacer()
-                    Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
-                        .foregroundStyle(.secondary)
-                }
-                HStack {
-                    Text(EverydayCopy.deviceTokenField)
-                    Spacer()
-                    Text(model.deviceTokenPreview.isEmpty ? EverydayCopy.noDeviceToken : model.deviceTokenPreview)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    if model.copyableDeviceToken() != nil {
-                        Button(EverydayCopy.copyText, action: copyToken)
+                    .contextMenu {
+                        Button(EverydayCopy.deleteNotice) { model.removeSound(name) }
                     }
                 }
             }
-            .padding(.top, 4)
+            Button(EverydayCopy.addSound, action: addSound)
+        } header: {
+            Text(EverydayCopy.mySounds)
+        }
+
+        Section {
+            HStack(spacing: 8) {
+                Button(EverydayCopy.exportMessages, action: exportMessages)
+                Button(EverydayCopy.importMessages, action: importMessages)
+            }
+            if !backupNote.isEmpty {
+                Text(backupNote)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text(EverydayCopy.backupSection)
+        }
+
+        Section {
+            HStack {
+                Text(EverydayCopy.versionField)
+                Spacer()
+                Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+                    .foregroundStyle(.secondary)
+            }
+            HStack {
+                Text(EverydayCopy.deviceTokenField)
+                Spacer()
+                Text(model.deviceTokenPreview.isEmpty ? EverydayCopy.noDeviceToken : model.deviceTokenPreview)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                if model.copyableDeviceToken() != nil {
+                    Button(EverydayCopy.copyText, action: copyToken)
+                }
+            }
+        } header: {
+            Text(EverydayCopy.aboutSection)
         }
     }
 
-    private func picker(_ title: String, selection: Binding<String>, options: [String]) -> some View {
-        Picker(title, selection: selection) {
-            ForEach(options, id: \.self) { Text($0).tag($0) }
+    private func playCustom(_ name: String) {
+        guard let url = SoundLibrary.existingFile(named: name, in: model.soundsDirectory()),
+              let sound = NSSound(contentsOf: url, byReference: true) else {
+            return
         }
+        sound.play()
     }
 
     private func addSound() {

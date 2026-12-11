@@ -98,5 +98,10 @@ final class EverydayFeatureTests: XCTestCase {
         let text = root.appendingPathComponent("note.txt")
         try Data("x".utf8).write(to: text)
         XCTAssertThrowsError(try SoundLibrary.install(from: text, into: library))
+        XCTAssertEqual(SoundLibrary.presetNames.count, 32)
+        XCTAssertEqual(SoundLibrary.presetNames, SoundLibrary.presetNames.sorted())
+        XCTAssertTrue(SoundLibrary.presetNames.contains("alarm"))
+        XCTAssertTrue(SoundLibrary.presetNames.contains("bell"))
+        XCTAssertTrue(SoundLibrary.presetNames.contains("silence"))
     }
 }

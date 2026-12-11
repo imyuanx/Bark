@@ -199,6 +199,134 @@
 			isa = PBXBuildFile;
 			fileRef = AC0000000000000000000021 /* Assets.xcassets */;
 		};
+		AC00000000000000000000AC /* alarm.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000008C /* alarm.caf */;
+		};
+		AC00000000000000000000AD /* anticipate.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000008D /* anticipate.caf */;
+		};
+		AC00000000000000000000AE /* bell.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000008E /* bell.caf */;
+		};
+		AC00000000000000000000AF /* birdsong.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000008F /* birdsong.caf */;
+		};
+		AC00000000000000000000B0 /* bloom.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000090 /* bloom.caf */;
+		};
+		AC00000000000000000000B1 /* calypso.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000091 /* calypso.caf */;
+		};
+		AC00000000000000000000B2 /* chime.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000092 /* chime.caf */;
+		};
+		AC00000000000000000000B3 /* choo.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000093 /* choo.caf */;
+		};
+		AC00000000000000000000B4 /* descent.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000094 /* descent.caf */;
+		};
+		AC00000000000000000000B5 /* electronic.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000095 /* electronic.caf */;
+		};
+		AC00000000000000000000B6 /* fanfare.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000096 /* fanfare.caf */;
+		};
+		AC00000000000000000000B7 /* glass.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000097 /* glass.caf */;
+		};
+		AC00000000000000000000B8 /* gotosleep.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000098 /* gotosleep.caf */;
+		};
+		AC00000000000000000000B9 /* healthnotification.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC0000000000000000000099 /* healthnotification.caf */;
+		};
+		AC00000000000000000000BA /* horn.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000009A /* horn.caf */;
+		};
+		AC00000000000000000000BB /* ladder.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000009B /* ladder.caf */;
+		};
+		AC00000000000000000000BC /* mailsent.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000009C /* mailsent.caf */;
+		};
+		AC00000000000000000000BD /* minuet.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000009D /* minuet.caf */;
+		};
+		AC00000000000000000000BE /* multiwayinvitation.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000009E /* multiwayinvitation.caf */;
+		};
+		AC00000000000000000000BF /* newmail.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC000000000000000000009F /* newmail.caf */;
+		};
+		AC00000000000000000000C0 /* newsflash.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A0 /* newsflash.caf */;
+		};
+		AC00000000000000000000C1 /* noir.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A1 /* noir.caf */;
+		};
+		AC00000000000000000000C2 /* paymentsuccess.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A2 /* paymentsuccess.caf */;
+		};
+		AC00000000000000000000C3 /* shake.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A3 /* shake.caf */;
+		};
+		AC00000000000000000000C4 /* sherwoodforest.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A4 /* sherwoodforest.caf */;
+		};
+		AC00000000000000000000C5 /* silence.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A5 /* silence.caf */;
+		};
+		AC00000000000000000000C6 /* spell.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A6 /* spell.caf */;
+		};
+		AC00000000000000000000C7 /* suspense.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A7 /* suspense.caf */;
+		};
+		AC00000000000000000000C8 /* telegraph.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A8 /* telegraph.caf */;
+		};
+		AC00000000000000000000C9 /* tiptoes.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000A9 /* tiptoes.caf */;
+		};
+		AC00000000000000000000CA /* typewriters.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000AA /* typewriters.caf */;
+		};
+		AC00000000000000000000CB /* update.caf in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = AC00000000000000000000AB /* update.caf */;
+		};
 		AC0000000000000000000075 /* BarkMacWidget.appex in Embed Foundation Extensions */ = {
 			isa = PBXBuildFile;
 			fileRef = AC000000000000000000006B /* BarkMacWidget.appex */;
@@ -521,6 +649,198 @@
 			path = Info.plist;
 			sourceTree = "<group>";
 		};
+		AC000000000000000000008C /* alarm.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = alarm.caf;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000008D /* anticipate.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = anticipate.caf;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000008E /* bell.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = bell.caf;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000008F /* birdsong.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = birdsong.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000090 /* bloom.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = bloom.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000091 /* calypso.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = calypso.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000092 /* chime.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = chime.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000093 /* choo.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = choo.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000094 /* descent.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = descent.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000095 /* electronic.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = electronic.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000096 /* fanfare.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = fanfare.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000097 /* glass.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = glass.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000098 /* gotosleep.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = gotosleep.caf;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000099 /* healthnotification.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = healthnotification.caf;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000009A /* horn.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = horn.caf;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000009B /* ladder.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = ladder.caf;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000009C /* mailsent.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = mailsent.caf;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000009D /* minuet.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = minuet.caf;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000009E /* multiwayinvitation.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = multiwayinvitation.caf;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000009F /* newmail.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = newmail.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A0 /* newsflash.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = newsflash.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A1 /* noir.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = noir.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A2 /* paymentsuccess.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = paymentsuccess.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A3 /* shake.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = shake.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A4 /* sherwoodforest.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = sherwoodforest.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A5 /* silence.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = silence.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A6 /* spell.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = spell.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A7 /* suspense.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = suspense.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A8 /* telegraph.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = telegraph.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000A9 /* tiptoes.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = tiptoes.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000AA /* typewriters.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = typewriters.caf;
+			sourceTree = "<group>";
+		};
+		AC00000000000000000000AB /* update.caf */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = update.caf;
+			sourceTree = "<group>";
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -543,6 +863,7 @@
 				AC0000000000000000000086 /* Shared */,
 				AC0000000000000000000010 /* Sources */,
 				AC0000000000000000000011 /* Signing */,
+				AC000000000000000000008B /* Sounds */,
 				AC000000000000000000003C /* Package.swift */,
 				AC000000000000000000003D /* README.md */,
 				AC0000000000000000000012 /* Products */,
@@ -632,6 +953,46 @@
 				AC0000000000000000000037 /* BarkHTTPShape.swift */,
 			);
 			path = BarkMacCore;
+			sourceTree = "<group>";
+		};
+		AC000000000000000000008B /* Sounds */ = {
+			isa = PBXGroup;
+			children = (
+				AC000000000000000000008C /* alarm.caf */,
+				AC000000000000000000008D /* anticipate.caf */,
+				AC000000000000000000008E /* bell.caf */,
+				AC000000000000000000008F /* birdsong.caf */,
+				AC0000000000000000000090 /* bloom.caf */,
+				AC0000000000000000000091 /* calypso.caf */,
+				AC0000000000000000000092 /* chime.caf */,
+				AC0000000000000000000093 /* choo.caf */,
+				AC0000000000000000000094 /* descent.caf */,
+				AC0000000000000000000095 /* electronic.caf */,
+				AC0000000000000000000096 /* fanfare.caf */,
+				AC0000000000000000000097 /* glass.caf */,
+				AC0000000000000000000098 /* gotosleep.caf */,
+				AC0000000000000000000099 /* healthnotification.caf */,
+				AC000000000000000000009A /* horn.caf */,
+				AC000000000000000000009B /* ladder.caf */,
+				AC000000000000000000009C /* mailsent.caf */,
+				AC000000000000000000009D /* minuet.caf */,
+				AC000000000000000000009E /* multiwayinvitation.caf */,
+				AC000000000000000000009F /* newmail.caf */,
+				AC00000000000000000000A0 /* newsflash.caf */,
+				AC00000000000000000000A1 /* noir.caf */,
+				AC00000000000000000000A2 /* paymentsuccess.caf */,
+				AC00000000000000000000A3 /* shake.caf */,
+				AC00000000000000000000A4 /* sherwoodforest.caf */,
+				AC00000000000000000000A5 /* silence.caf */,
+				AC00000000000000000000A6 /* spell.caf */,
+				AC00000000000000000000A7 /* suspense.caf */,
+				AC00000000000000000000A8 /* telegraph.caf */,
+				AC00000000000000000000A9 /* tiptoes.caf */,
+				AC00000000000000000000AA /* typewriters.caf */,
+				AC00000000000000000000AB /* update.caf */,
+			);
+			name = Sounds;
+			path = "../Sounds";
 			sourceTree = "<group>";
 		};
 		AC0000000000000000000011 /* Signing */ = {
@@ -789,6 +1150,38 @@
 			buildActionMask = 2147483647;
 			files = (
 				AC000000000000000000008A /* Assets.xcassets in Resources */,
+				AC00000000000000000000AC /* alarm.caf in Resources */,
+				AC00000000000000000000AD /* anticipate.caf in Resources */,
+				AC00000000000000000000AE /* bell.caf in Resources */,
+				AC00000000000000000000AF /* birdsong.caf in Resources */,
+				AC00000000000000000000B0 /* bloom.caf in Resources */,
+				AC00000000000000000000B1 /* calypso.caf in Resources */,
+				AC00000000000000000000B2 /* chime.caf in Resources */,
+				AC00000000000000000000B3 /* choo.caf in Resources */,
+				AC00000000000000000000B4 /* descent.caf in Resources */,
+				AC00000000000000000000B5 /* electronic.caf in Resources */,
+				AC00000000000000000000B6 /* fanfare.caf in Resources */,
+				AC00000000000000000000B7 /* glass.caf in Resources */,
+				AC00000000000000000000B8 /* gotosleep.caf in Resources */,
+				AC00000000000000000000B9 /* healthnotification.caf in Resources */,
+				AC00000000000000000000BA /* horn.caf in Resources */,
+				AC00000000000000000000BB /* ladder.caf in Resources */,
+				AC00000000000000000000BC /* mailsent.caf in Resources */,
+				AC00000000000000000000BD /* minuet.caf in Resources */,
+				AC00000000000000000000BE /* multiwayinvitation.caf in Resources */,
+				AC00000000000000000000BF /* newmail.caf in Resources */,
+				AC00000000000000000000C0 /* newsflash.caf in Resources */,
+				AC00000000000000000000C1 /* noir.caf in Resources */,
+				AC00000000000000000000C2 /* paymentsuccess.caf in Resources */,
+				AC00000000000000000000C3 /* shake.caf in Resources */,
+				AC00000000000000000000C4 /* sherwoodforest.caf in Resources */,
+				AC00000000000000000000C5 /* silence.caf in Resources */,
+				AC00000000000000000000C6 /* spell.caf in Resources */,
+				AC00000000000000000000C7 /* suspense.caf in Resources */,
+				AC00000000000000000000C8 /* telegraph.caf in Resources */,
+				AC00000000000000000000C9 /* tiptoes.caf in Resources */,
+				AC00000000000000000000CA /* typewriters.caf in Resources */,
+				AC00000000000000000000CB /* update.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

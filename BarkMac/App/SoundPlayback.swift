@@ -20,4 +20,16 @@ enum SoundPlayback {
         sound.play()
         return true
     }
+
+    /// Preview a bundled Bark preset. Incoming pushes still use the system sound for these files.
+    @discardableResult
+    static func playPreset(_ name: String) -> Bool {
+        guard SoundLibrary.presetNames.contains(name),
+              let url = Bundle.main.url(forResource: name, withExtension: "caf"),
+              let sound = NSSound(contentsOf: url, byReference: true) else {
+            return false
+        }
+        sound.play()
+        return true
+    }
 }

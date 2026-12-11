@@ -167,6 +167,12 @@ def main() -> None:
     resource_files = []
     for name in ("Assets.xcassets",):
         resource_files.append((ids.next(), file_refs[("App", name)], name, "Resources"))
+    sound_names = sorted(p.name for p in (ROOT.parent / "Sounds").glob("*.caf"))
+    sounds_group = ids.next()
+    for name in sound_names:
+        file_refs[("Sounds", name)] = ids.next()
+    for name in sound_names:
+        resource_files.append((ids.next(), file_refs[("Sounds", name)], name, "Resources"))
 
     def file_ref(folder: str, name: str, kind: str) -> str:
         return (
@@ -228,6 +234,8 @@ def main() -> None:
     for folder, names in uncompiled.items():
         for name in names:
             file_ref_text.append(file_ref(folder, name, kind_for(name)))
+    for name in sound_names:
+        file_ref_text.append(file_ref("Sounds", name, "file"))
 
     build_text = []
     for build_id, ref, name, phase in build_files + widget_build_files + nse_build_files + resource_files:
@@ -359,6 +367,7 @@ def main() -> None:
 				{shared_group} /* Shared */,
 				{sources_group} /* Sources */,
 				{signing_group} /* Signing */,
+				{sounds_group} /* Sounds */,
 				{file_refs[("Root", "Package.swift")]} /* Package.swift */,
 				{file_refs[("Root", "README.md")]} /* README.md */,
 				{products_group} /* Products */,
@@ -406,6 +415,14 @@ def main() -> None:
 			children = (
 {children("Core", core_names)}			);
 			path = BarkMacCore;
+			sourceTree = "<group>";
+		}};
+		{sounds_group} /* Sounds */ = {{
+			isa = PBXGroup;
+			children = (
+{"".join(f"\t\t\t\t{file_refs[('Sounds', name)]} /* {name} */,\n" for name in sound_names)}			);
+			name = Sounds;
+			path = "../Sounds";
 			sourceTree = "<group>";
 		}};
 		{signing_group} /* Signing */ = {{

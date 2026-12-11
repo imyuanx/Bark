@@ -2,6 +2,15 @@ import Foundation
 
 /// Custom notification sounds copied into a directory this app controls.
 enum SoundLibrary {
+    /// Preset names shipped with the original Bark app, without the `.caf` suffix.
+    static let presetNames = [
+        "alarm", "anticipate", "bell", "birdsong", "bloom", "calypso", "chime", "choo",
+        "descent", "electronic", "fanfare", "glass", "gotosleep", "healthnotification",
+        "horn", "ladder", "mailsent", "minuet", "multiwayinvitation", "newmail",
+        "newsflash", "noir", "paymentsuccess", "shake", "sherwoodforest", "silence",
+        "spell", "suspense", "telegraph", "tiptoes", "typewriters", "update"
+    ]
+
     static let allowedExtensions = ["caf", "aiff", "wav"]
 
     static func isAllowedFile(_ url: URL) -> Bool {

@@ -106,10 +106,8 @@ struct MainWindowView: View {
     }
 
     private var serverForm: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(EverydayCopy.serverField)
-                    .font(.headline)
+        Form {
+            Section {
                 TextField("", text: $model.addressDraft, prompt: Text(EverydayCopy.addressPlaceholder))
                     .textFieldStyle(.roundedBorder)
                     .onSubmit { model.saveDraft() }
@@ -132,29 +130,46 @@ struct MainWindowView: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if !model.savedServers.isEmpty {
-                    Text(EverydayCopy.savedServers)
-                        .font(.headline)
-                        .padding(.top, 4)
+            } header: {
+                Text(EverydayCopy.serverField)
+            }
+            Section {
+                linkLine
+            } header: {
+                Text(EverydayCopy.linkField)
+            }
+            Section {
+                if model.savedServers.isEmpty {
+                    Text(EverydayCopy.noSavedServers)
+                        .foregroundStyle(.secondary)
+                } else {
                     ForEach(model.savedServers, id: \.self) { address in
-                        Button(address) { model.selectServer(address) }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                Button(EverydayCopy.removeServer) { model.removeServer(address) }
+                        Button {
+                            model.selectServer(address)
+                        } label: {
+                            HStack(spacing: 8) {
+                                Text(address)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                if address == model.serverAddress {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(.secondary)
+                                }
                             }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button(EverydayCopy.removeServer) { model.removeServer(address) }
+                        }
                     }
                 }
+            } header: {
+                Text(EverydayCopy.savedServers)
             }
-            VStack(alignment: .leading, spacing: 8) {
-                Text(EverydayCopy.linkField)
-                    .font(.headline)
-                linkLine
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Spacer(minLength: 0)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .macGroupedForm()
     }
 
     @ViewBuilder
@@ -227,11 +242,18 @@ struct MainWindowView: View {
 
 struct MessageListView: View {
     @ObservedObject var history: ReceivedHistoryModel
-    @State private var expandedID: String?
+    @State private var selectedID: String?
+
+    private var selected: ReceivedNotice? {
+        guard let selectedID else { return nil }
+        return history.items.first { $0.id == selectedID }
+    }
 
     var body: some View {
         Group {
-            if history.items.isEmpty {
+            if let item = selected {
+                messageDetail(item)
+            } else if history.items.isEmpty {
                 Text(EverydayCopy.noMessages)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -239,9 +261,9 @@ struct MessageListView: View {
                 List {
                     ForEach(history.items) { item in
                         Button {
-                            expandedID = expandedID == item.id ? nil : item.id
+                            selectedID = item.id
                         } label: {
-                            messageRow(item, expanded: expandedID == item.id)
+                            messageRow(item)
                         }
                         .buttonStyle(.plain)
                         .contextMenu {
@@ -257,8 +279,8 @@ struct MessageListView: View {
         .onAppear { history.importDelivered() }
     }
 
-    private func messageRow(_ item: ReceivedNotice, expanded: Bool) -> some View {
-        VStack(alignment: .leading, spacing: expanded ? 8 : 2) {
+    private func messageRow(_ item: ReceivedNotice) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(heading(item))
                     .font(.headline)
@@ -269,41 +291,7 @@ struct MessageListView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
-            if expanded {
-                if !item.title.isEmpty && !item.subtitle.isEmpty {
-                    Text(item.subtitle)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                }
-                if !item.body.isEmpty {
-                    Text(item.body)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let group = item.group {
-                    Text("\(EverydayCopy.groupLabel)\(group)")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                }
-                HStack(spacing: 8) {
-                    Button(EverydayCopy.copyText) { copyNotice(item) }
-                    if NoticeLink.openableURL(from: item.url) != nil {
-                        Button(EverydayCopy.openLink) { openNoticeLink(item) }
-                    }
-                    Button(EverydayCopy.deleteNotice, role: .destructive) {
-                        history.delete(id: item.id)
-                        if expandedID == item.id {
-                            expandedID = nil
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    Text(EverydayCopy.collapseHint)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            } else if !collapsedPreview(item).isEmpty {
+            if !collapsedPreview(item).isEmpty {
                 Text(collapsedPreview(item))
                     .font(.body)
                     .foregroundStyle(.secondary)
@@ -314,6 +302,56 @@ struct MessageListView: View {
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+    }
+
+    private func messageDetail(_ item: ReceivedNotice) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Button {
+                selectedID = nil
+            } label: {
+                Label(EverydayCopy.allMessages, systemImage: "chevron.backward")
+            }
+            .buttonStyle(.borderless)
+            .keyboardShortcut(.cancelAction)
+
+            Text(heading(item))
+                .font(.title2)
+                .textSelection(.enabled)
+            if !item.title.isEmpty && !item.subtitle.isEmpty {
+                Text(item.subtitle)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+            if !item.body.isEmpty {
+                ScrollView {
+                    Text(item.body)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            if let group = item.group {
+                Text("\(EverydayCopy.groupLabel)\(group)")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+            Text(item.receivedAt.formatted(date: .abbreviated, time: .shortened))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Button(EverydayCopy.copyText) { copyNotice(item) }
+                if NoticeLink.openableURL(from: item.url) != nil {
+                    Button(EverydayCopy.openLink) { openNoticeLink(item) }
+                }
+                Button(EverydayCopy.deleteNotice, role: .destructive) {
+                    history.delete(id: item.id)
+                    selectedID = nil
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func collapsedPreview(_ item: ReceivedNotice) -> String {
@@ -330,7 +368,7 @@ struct MessageListView: View {
         alert.alertStyle = .warning
         alert.addButton(withTitle: EverydayCopy.cancel)
         alert.addButton(withTitle: EverydayCopy.clearHistory)
-        let clear = { self.history.clear(); self.expandedID = nil }
+        let clear = { self.history.clear(); self.selectedID = nil }
         if let window = NSApp.keyWindow ?? NSApp.mainWindow {
             alert.beginSheetModal(for: window) { response in
                 guard response == .alertSecondButtonReturn else { return }
@@ -393,16 +431,21 @@ struct SettingsTabBar: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(items, id: \.0.rawValue) { tab, title in
-                Button(title) { tabs.tab = tab }
-                    .buttonStyle(.plain)
-                    .font(.system(size: NSFont.systemFontSize, weight: tabs.tab == tab ? .semibold : .regular))
-                    .foregroundStyle(.primary)
-                    .frame(maxWidth: .infinity, minHeight: 28)
-                    .background {
-                        if tabs.tab == tab {
-                            Capsule().fill(Color.primary.opacity(0.10))
-                        }
+                Button {
+                    tabs.tab = tab
+                } label: {
+                    Text(title)
+                        .font(.system(size: NSFont.systemFontSize, weight: tabs.tab == tab ? .semibold : .regular))
+                        .foregroundStyle(.primary)
+                        .frame(maxWidth: .infinity, minHeight: 28)
+                }
+                .buttonStyle(SegmentHitStyle())
+                .frame(maxWidth: .infinity, minHeight: 28)
+                .background {
+                    if tabs.tab == tab {
+                        Capsule().fill(Color.primary.opacity(0.10))
                     }
+                }
             }
         }
         .padding(3)
@@ -411,6 +454,14 @@ struct SettingsTabBar: View {
         .padding(.top, 10)
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity)
+    }
+}
+
+private struct SegmentHitStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
     }
 }
 

@@ -6,6 +6,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let openSettings: () -> Void
     private var statusItem: NSStatusItem?
     private let menu = NSMenu()
+    private var presentingMenu = false
 
     var isInstalled: Bool {
         statusItem?.button != nil
@@ -54,15 +55,30 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     @objc private func handleClick(_ sender: NSStatusBarButton) {
+        if presentingMenu {
+            presentingMenu = false
+            return
+        }
         let event = NSApp.currentEvent
         let control = event?.modifierFlags.contains(.control) == true
         let right = event?.type == .rightMouseUp
         if control || right {
-            rebuild()
-            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height), in: sender)
+            showMenu(from: sender)
         } else {
             openMessages()
         }
+    }
+
+    /// A status-item menu follows the system appearance. `popUp(in:)` borrows the
+    /// menu-bar button's vibrant appearance and draws a dark menu in light mode.
+    private func showMenu(from button: NSStatusBarButton) {
+        guard let item = statusItem else { return }
+        rebuild()
+        presentingMenu = true
+        item.menu = menu
+        button.performClick(nil)
+        item.menu = nil
+        presentingMenu = false
     }
 
     @discardableResult
