@@ -112,36 +112,48 @@ struct MainWindowView: View {
     }
 
     private var serverForm: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Button(EverydayCopy.addServer) {
-                    newServerAddress = ""
-                    addServerError = nil
-                    addingServer = true
-                }
+        Form {
+            Section {
                 if model.savedServers.isEmpty {
                     Text(EverydayCopy.noServers)
                         .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    serverCard {
-                        ForEach(Array(model.savedServers.enumerated()), id: \.element) { index, address in
-                            if index > 0 {
-                                Divider()
+                    ForEach(model.savedServers, id: \.self) { address in
+                        serverRow(address)
+                        if address == model.serverAddress {
+                            pushLinkRow
+                            if let notice = EverydayCopy.serverNotice(for: address) {
+                                Text(notice)
+                                    .font(.callout)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            serverRow(address)
                         }
                     }
                 }
+                Button(action: beginAddServer) {
+                    HStack(spacing: 8) {
+                        Text(EverydayCopy.addServer)
+                            .foregroundStyle(.primary)
+                        Spacer(minLength: 8)
+                        Image(systemName: "plus")
+                            .foregroundStyle(.secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 4)
-            .padding(.bottom, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .macGroupedForm()
         .sheet(isPresented: $addingServer, onDismiss: cancelAddServer) {
             addServerDialog
         }
+    }
+
+    private func beginAddServer() {
+        newServerAddress = ""
+        addServerError = nil
+        addingServer = true
     }
 
     private var addServerDialog: some View {
@@ -177,82 +189,51 @@ struct MainWindowView: View {
 
     private func serverRow(_ address: String) -> some View {
         let inUse = address == model.serverAddress
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text(address)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if inUse {
-                    Text(EverydayCopy.inUse)
-                        .font(.system(size: NSFont.smallSystemFontSize, weight: .semibold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.accentColor.opacity(0.16), in: Capsule())
-                } else {
-                    Button(EverydayCopy.useServer) {
-                        model.selectServer(address)
-                    }
-                }
-                Button(EverydayCopy.removeServer) {
-                    removeSavedServer(address)
-                }
-            }
+        return HStack(alignment: .center, spacing: 12) {
+            Text(address)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: .infinity, alignment: .leading)
             if inUse {
-                Text(EverydayCopy.activePushLink)
-                    .font(.callout)
+                Text(EverydayCopy.inUse)
                     .foregroundStyle(.secondary)
-                linkLine
-                if let notice = EverydayCopy.serverNotice(for: address) {
-                    Text(notice)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Button(EverydayCopy.useServer) {
+                    model.selectServer(address)
                 }
             }
+            Button(EverydayCopy.removeServer) {
+                removeSavedServer(address)
+            }
         }
-        .padding(.vertical, 6)
-    }
-
-    private func serverCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            content()
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color(nsColor: .controlBackgroundColor),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-        )
     }
 
     @ViewBuilder
-    private var linkLine: some View {
-        if let url = pushURL {
-            VStack(alignment: .leading, spacing: 8) {
+    private var pushLinkRow: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(EverydayCopy.activePushLink)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            if let url = pushURL {
                 Text(url)
                     .font(.system(.body, design: .monospaced))
-                    .textSelection(.enabled)
-                    .lineLimit(2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
                     .truncationMode(.middle)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Button(copied ? EverydayCopy.copied : EverydayCopy.copyLink) {
+                    .textSelection(.enabled)
+                Button(copied ? EverydayCopy.copied : EverydayCopy.copyText) {
                     copy(url)
                 }
-            }
-        } else if model.independentKey != nil {
-            Text(EverydayCopy.keyNeedsServer)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        } else {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(EverydayCopy.noKey)
+            } else if model.independentKey != nil {
+                Text(EverydayCopy.keyNeedsServer)
                     .foregroundStyle(.secondary)
-                if !model.linkNote.isEmpty {
-                    Text(model.linkNote)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
+                    .lineLimit(2)
+                    .multilineTextAlignment(.trailing)
+            } else {
+                Text(model.linkNote.isEmpty ? EverydayCopy.noKey : model.linkNote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.trailing)
             }
         }
     }
