@@ -2,8 +2,9 @@ import AppKit
 import SwiftUI
 
 enum WindowChrome {
-    /// Room for the traffic lights after the title bar is hidden.
-    static let topInset: CGFloat = 28
+    /// Distance from the top of the window to the content. The hidden title bar's
+    /// safe area is ignored, so this is the only gap under the traffic lights.
+    static let topInset: CGFloat = 26
 }
 
 final class PreferenceTabs: ObservableObject {

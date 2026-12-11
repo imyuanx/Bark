@@ -26,7 +26,9 @@ struct MainWindowView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .padding(.top, WindowChrome.topInset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
+        .ignoresSafeArea(edges: .top)
     }
 
     private var settingsForm: some View {
@@ -293,6 +295,7 @@ struct MessageListView: View {
     }
 
     var body: some View {
+        VStack(spacing: 0) {
         Group {
             if let item = selected {
                 messageDetail(item)
@@ -304,14 +307,18 @@ struct MessageListView: View {
                 messageList
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if selected == nil, markedNotices.count > 1 {
-                batchBar
-            }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        if selected == nil, markedNotices.count > 1 {
+            batchBar
+                .padding(.top, 8)
+                .padding(.bottom, 12)
+                .frame(maxWidth: .infinity)
+        }
         }
         .padding(.top, WindowChrome.topInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
+        .ignoresSafeArea(edges: .top)
         .onAppear { history.importDelivered() }
     }
 
@@ -331,24 +338,35 @@ struct MessageListView: View {
             }
         }
         .listStyle(.inset)
+        .modifier(ListTopMargin())
     }
 
+    /// A short capsule. `fixedSize` keeps Liquid Glass from adopting the height SwiftUI proposes.
     private var batchBar: some View {
         HStack(spacing: 0) {
-            RedTitleButton(title: EverydayCopy.deleteNotice, bordered: false, action: deleteMarked)
-                .frame(minWidth: 72)
-            Divider()
-                .frame(height: 16)
-                .padding(.horizontal, 4)
-            Button(EverydayCopy.copyText, action: copyMarked)
-                .buttonStyle(.borderless)
-                .frame(minWidth: 72)
+            Button(action: deleteMarked) {
+                Text(EverydayCopy.deleteNotice)
+                    .foregroundStyle(Color(nsColor: .systemRed))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Rectangle()
+                .fill(Color.primary.opacity(0.18))
+                .frame(width: 1, height: 14)
+            Button(action: copyMarked) {
+                Text(EverydayCopy.copyText)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
+        .frame(height: 32)
+        .fixedSize(horizontal: true, vertical: true)
         .batchGlass()
-        .padding(.bottom, 12)
-        .frame(maxWidth: .infinity)
+        .fixedSize(horizontal: true, vertical: true)
     }
 
     @ViewBuilder
@@ -653,9 +671,20 @@ struct SettingsTabBar: View {
         .frame(width: 268, height: 30)
         .settingsGlassCapsule()
         .fixedSize(horizontal: true, vertical: true)
-        .padding(.top, 4)
+        .padding(.top, 2)
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .center)
+    }
+}
+
+/// Inset lists keep a tall scroll margin. Drop the top one so the first row sits under the traffic lights.
+private struct ListTopMargin: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 15.0, *) {
+            content.contentMargins(.top, 0, for: .scrollContent)
+        } else {
+            content
+        }
     }
 }
 
@@ -808,8 +837,39 @@ private struct RowClicker: NSViewRepresentable {
             coordinator?.onLeft(event.modifierFlags)
         }
 
+        override func rightMouseDown(with event: NSEvent) {
+            setMenuHighlight(true)
+            super.rightMouseDown(with: event)
+            setMenuHighlight(false)
+        }
+
         override func menu(for event: NSEvent) -> NSMenu? {
             coordinator?.makeMenu()
+        }
+
+        /// Drawn immediately, because a context menu tracks inside `rightMouseDown` and blocks SwiftUI updates.
+        private func setMenuHighlight(_ on: Bool) {
+            let color = on ? NSColor.controlAccentColor.withAlphaComponent(0.24) : nil
+            if let row = enclosingTableRow() {
+                row.backgroundColor = color ?? .clear
+                row.needsDisplay = true
+                row.displayIfNeeded()
+            }
+            wantsLayer = true
+            layer?.backgroundColor = color?.cgColor
+            needsDisplay = true
+            displayIfNeeded()
+        }
+
+        private func enclosingTableRow() -> NSTableRowView? {
+            var view: NSView? = self
+            while let current = view {
+                if let row = current as? NSTableRowView {
+                    return row
+                }
+                view = current.superview
+            }
+            return nil
         }
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }

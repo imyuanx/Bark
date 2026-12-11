@@ -9,6 +9,7 @@ struct SettingsExtras: View {
     @State private var backupNote = ""
     @State private var cryptoExpanded = false
     @State private var showSounds = false
+    @State private var soundSheetHeight: CGFloat = 360
 
     var body: some View {
         Section {
@@ -60,12 +61,15 @@ struct SettingsExtras: View {
             }
             .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
             .contentShape(Rectangle())
-            .onTapGesture { showSounds = true }
+            .onTapGesture {
+                soundSheetHeight = Self.soundSheetLimit()
+                showSounds = true
+            }
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(EverydayCopy.soundsSection)
         }
         .sheet(isPresented: $showSounds) {
-            SoundLibrarySheet(model: model)
+            SoundLibrarySheet(model: model, maxHeight: soundSheetHeight)
         }
 
         Section {
@@ -75,8 +79,6 @@ struct SettingsExtras: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-        } header: {
-            Text(EverydayCopy.backupSection)
         }
 
         Section {
@@ -130,6 +132,12 @@ struct SettingsExtras: View {
         } else {
             backupNote = EverydayCopy.imported
         }
+    }
+
+    /// Sheet height follows the settings window so the panel does not hang past it.
+    private static func soundSheetLimit() -> CGFloat {
+        let available = NSApp.keyWindow?.contentLayoutRect.height ?? 420
+        return max(220, available - 16)
     }
 
     private func copyToken() {
@@ -194,16 +202,29 @@ private struct BackupActionRow: NSViewRepresentable {
 private final class TrailingButtonRow: NSView {
     private let stack: NSStackView
 
+    private let label: NSTextField
+
     init(stack: NSStackView) {
         self.stack = stack
+        let label = NSTextField(labelWithString: EverydayCopy.backupSection)
+        label.font = .systemFont(ofSize: NSFont.systemFontSize)
+        label.textColor = .labelColor
+        label.alignment = .left
+        label.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        self.label = label
         super.init(frame: .zero)
         stack.translatesAutoresizingMaskIntoConstraints = false
+        label.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(label)
         addSubview(stack)
         NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: leadingAnchor),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
             stack.topAnchor.constraint(equalTo: topAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor)
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: label.trailingAnchor, constant: 12)
         ])
     }
 
@@ -219,6 +240,7 @@ private final class TrailingButtonRow: NSView {
 
 private struct SoundLibrarySheet: View {
     @ObservedObject var model: AppModel
+    var maxHeight: CGFloat
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -232,19 +254,15 @@ private struct SoundLibrarySheet: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             List {
-                Section {
-                    ForEach(SoundLibrary.presetNames, id: \.self) { name in
-                        HStack(spacing: 8) {
-                            Text(name)
-                                .lineLimit(1)
-                            Spacer(minLength: 8)
-                            Button(EverydayCopy.playSound) {
-                                SoundPlayback.playPreset(name)
-                            }
+                ForEach(SoundLibrary.presetNames, id: \.self) { name in
+                    HStack(spacing: 8) {
+                        Text(name)
+                            .lineLimit(1)
+                        Spacer(minLength: 8)
+                        Button(EverydayCopy.playSound) {
+                            SoundPlayback.playPreset(name)
                         }
                     }
-                } header: {
-                    Text(EverydayCopy.builtinSounds)
                 }
                 Section {
                     if model.soundNames.isEmpty {
@@ -266,14 +284,22 @@ private struct SoundLibrarySheet: View {
                             }
                         }
                     }
-                    Button(EverydayCopy.addSound, action: addSound)
                 } header: {
-                    Text(EverydayCopy.mySounds)
+                    HStack(spacing: 8) {
+                        Text(EverydayCopy.mySounds)
+                        Spacer(minLength: 8)
+                        Button(action: addSound) {
+                            Image(systemName: "plus")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(EverydayCopy.addSound)
+                    }
                 }
             }
             .listStyle(.inset)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(width: 440, height: 520)
+        .frame(width: 420, height: maxHeight)
     }
 
     private func playCustom(_ name: String) {
