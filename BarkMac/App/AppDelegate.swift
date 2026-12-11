@@ -2,19 +2,24 @@ import AppKit
 import Combine
 import UserNotifications
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     private let model = AppModel()
+    private let history = ReceivedHistoryModel(
+        store: ReceivedHistoryStore(fileURL: ReceivedHistoryStore.defaultFileURL())
+    )
     private var statusMenu: StatusMenuController?
     private var windows: WindowPresenter?
     private var cancellable: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        UNUserNotificationCenter.current().delegate = self
         let menu = StatusMenuController(
             model: model,
-            openMain: { [weak self] in self?.windows?.showMain() }
+            openMessages: { [weak self] in self?.windows?.showMessages() },
+            openSettings: { [weak self] in self?.windows?.showSettings() }
         )
         statusMenu = menu
-        windows = WindowPresenter(model: model, requestPermission: { [weak self] in
+        windows = WindowPresenter(model: model, history: history, requestPermission: { [weak self] in
             self?.requestPermission()
         })
         menu.install()
@@ -30,7 +35,68 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         installMainMenu()
         applyDockPolicy()
         refreshPermission()
-        windows?.showMain()
+        windows?.showMessages()
+        history.importDelivered()
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        history.importDelivered()
+    }
+
+    func application(_ application: NSApplication, didReceiveRemoteNotification userInfo: [String: Any]) {
+        history.recordRemote(userInfo)
+        SoundPlayback.play(userInfo: userInfo, directory: model.soundsDirectory())
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard urls.contains(where: { $0.scheme?.lowercased() == "barkmac" }) else {
+            return
+        }
+        windows?.showMessages()
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        history.record(notification: notification)
+        let playedCustomSound = SoundPlayback.play(
+            userInfo: notification.request.content.userInfo,
+            directory: model.soundsDirectory()
+        )
+        let playedPreset = !playedCustomSound && SoundPlayback.playSavedPreset(
+            userInfo: notification.request.content.userInfo,
+            saved: model.notificationSound
+        )
+        var options: UNNotificationPresentationOptions = [.banner, .list, .badge]
+        if !playedCustomSound && !playedPreset {
+            options.insert(.sound)
+        }
+        completionHandler(options)
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        history.record(notification: response.notification)
+        let content = response.notification.request.content
+        let notice = ReceivedNoticeDraft.make(
+            userInfo: ReceivedUserInfo.normalize(content.userInfo),
+            requestIdentifier: response.notification.request.identifier,
+            contentTitle: content.title,
+            contentSubtitle: content.subtitle,
+            contentBody: content.body,
+            receivedAt: response.notification.date
+        )
+        if let url = NoticeLink.openableURL(from: notice?.url) {
+            NSWorkspace.shared.open(url)
+        } else {
+            windows?.showMessages()
+        }
+        completionHandler()
     }
 
     /// There is no storyboard menu, so Command-W is not wired unless we add it.
@@ -39,7 +105,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem()
         main.addItem(appItem)
-        appItem.submenu = NSMenu(title: "Bark Mac")
+        let appMenu = NSMenu(title: "Bark Mac")
+        let settingsItem = NSMenuItem(
+            title: EverydayCopy.settingsMenu,
+            action: #selector(showSettings(_:)),
+            keyEquivalent: ","
+        )
+        settingsItem.target = self
+        appMenu.addItem(settingsItem)
+        appMenu.addItem(.separator())
+        let quitItem = NSMenuItem(
+            title: EverydayCopy.quitApp,
+            action: #selector(quit(_:)),
+            keyEquivalent: "q"
+        )
+        quitItem.target = self
+        appMenu.addItem(quitItem)
+        appItem.submenu = appMenu
 
         let fileItem = NSMenuItem()
         main.addItem(fileItem)
@@ -74,8 +156,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         _ = flag
-        windows?.showMain()
+        windows?.showMessages()
         return true
+    }
+
+    @objc private func showSettings(_ sender: Any?) {
+        windows?.showSettings()
+    }
+
+    @objc private func quit(_ sender: Any?) {
+        NSApp.terminate(sender)
     }
 
     private func applyDockPolicy() {

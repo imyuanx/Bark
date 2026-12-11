@@ -1,24 +1,23 @@
 import AppKit
 
-/// There is no background archive in this version, so the menu has nothing to summarize.
-enum LocalHistory {
-    static func latest() -> (title: String, body: String)? {
-        nil
-    }
-}
-
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let model: AppModel
-    private let openMain: () -> Void
+    private let openMessages: () -> Void
+    private let openSettings: () -> Void
     private var statusItem: NSStatusItem?
+    private let menu = NSMenu()
+    private var presentingMenu = false
 
     var isInstalled: Bool {
         statusItem?.button != nil
     }
 
-    init(model: AppModel, openMain: @escaping () -> Void) {
+    init(model: AppModel, openMessages: @escaping () -> Void, openSettings: @escaping () -> Void) {
         self.model = model
-        self.openMain = openMain
+        self.openMessages = openMessages
+        self.openSettings = openSettings
+        super.init()
+        menu.delegate = self
     }
 
     func install() {
@@ -32,34 +31,22 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             button.image = image
             button.imagePosition = .imageOnly
             button.toolTip = "Bark Mac"
-            button.setAccessibilityLabel("Bark 菜单")
+            button.setAccessibilityLabel("Bark")
+            button.target = self
+            button.action = #selector(handleClick(_:))
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
-        let menu = NSMenu()
-        menu.delegate = self
-        item.menu = menu
         statusItem = item
         rebuild()
     }
 
     func rebuild() {
-        guard let menu = statusItem?.menu else {
-            return
-        }
         menu.removeAllItems()
-        let url = PushLink.copyableURL(
-            baseAddress: model.serverAddress,
-            independentKey: model.independentKey
-        )
-        addDisabled(EverydayCopy.menuStatus(
-            permissionName: model.permissionText,
-            serverAddress: model.serverAddress,
-            hasPushLink: url != nil
-        ))
+        addAction(EverydayCopy.openMessages, action: #selector(openMessageWindow), key: "o")
+        let settings = addAction(EverydayCopy.settingsTab, action: #selector(openSettingsWindow), key: ",")
+        settings.keyEquivalentModifierMask = [.command]
         menu.addItem(.separator())
-        addAction(EverydayCopy.openWindow, action: #selector(openMainWindow), key: "o", enabled: true)
-        addAction(EverydayCopy.copyLink, action: #selector(copyPushURL), key: "", enabled: url != nil)
-        menu.addItem(.separator())
-        addAction(EverydayCopy.quit, action: #selector(quit), key: "q", enabled: true)
+        addAction(EverydayCopy.quitApp, action: #selector(quit), key: "q")
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -67,33 +54,47 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         rebuild()
     }
 
-    private func addDisabled(_ title: String) {
-        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        item.isEnabled = false
-        statusItem?.menu?.addItem(item)
-    }
-
-    private func addAction(_ title: String, action: Selector, key: String, enabled: Bool) {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
-        item.target = self
-        item.isEnabled = enabled
-        statusItem?.menu?.addItem(item)
-    }
-
-    @objc private func openMainWindow() {
-        openMain()
-    }
-
-    @objc private func copyPushURL() {
-        guard let url = PushLink.copyableURL(
-            baseAddress: model.serverAddress,
-            independentKey: model.independentKey
-        ) else {
+    @objc private func handleClick(_ sender: NSStatusBarButton) {
+        if presentingMenu {
+            presentingMenu = false
             return
         }
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(url, forType: .string)
+        let event = NSApp.currentEvent
+        let control = event?.modifierFlags.contains(.control) == true
+        let right = event?.type == .rightMouseUp
+        if control || right {
+            showMenu(from: sender)
+        } else {
+            openMessages()
+        }
+    }
+
+    /// A status-item menu follows the system appearance. `popUp(in:)` borrows the
+    /// menu-bar button's vibrant appearance and draws a dark menu in light mode.
+    private func showMenu(from button: NSStatusBarButton) {
+        guard let item = statusItem else { return }
+        rebuild()
+        presentingMenu = true
+        item.menu = menu
+        button.performClick(nil)
+        item.menu = nil
+        presentingMenu = false
+    }
+
+    @discardableResult
+    private func addAction(_ title: String, action: Selector, key: String) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        item.target = self
+        menu.addItem(item)
+        return item
+    }
+
+    @objc private func openMessageWindow() {
+        openMessages()
+    }
+
+    @objc private func openSettingsWindow() {
+        openSettings()
     }
 
     @objc private func quit() {
