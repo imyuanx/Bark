@@ -305,8 +305,8 @@ struct MessageListView: View {
     }
 
     private func messageDetail(_ item: ReceivedNotice) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
                 Button {
                     selectedID = nil
                 } label: {
@@ -314,57 +314,73 @@ struct MessageListView: View {
                 }
                 .buttonStyle(.borderless)
                 .keyboardShortcut(.cancelAction)
-                Spacer()
+                Spacer(minLength: 0)
             }
-            .padding(.bottom, 16)
-
-            Text(heading(item))
-                .font(.title2)
-                .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
-            if !item.title.isEmpty && !item.subtitle.isEmpty {
-                Text(item.subtitle)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-                    .padding(.top, 4)
-            }
-            HStack(spacing: 8) {
-                Text(item.receivedAt.formatted(date: .abbreviated, time: .shortened))
-                if let group = item.group {
-                    Text("·")
-                    Text("\(EverydayCopy.groupLabel)\(group)")
-                }
-            }
-            .font(.callout)
-            .foregroundStyle(.secondary)
-            .padding(.top, 6)
-
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
             Divider()
-                .padding(.vertical, 14)
 
             ScrollView {
-                Text(item.body.isEmpty ? " " : item.body)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(heading(item))
+                        .font(.system(size: 22, weight: .semibold))
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !item.title.isEmpty, !item.subtitle.isEmpty {
+                        Text(item.subtitle)
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                    }
+                    HStack(spacing: 8) {
+                        Text(item.receivedAt.formatted(date: .abbreviated, time: .shortened))
+                            .foregroundStyle(.secondary)
+                        if let group = item.group {
+                            Text(group)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 2)
+                                .background(Color.primary.opacity(0.06), in: Capsule())
+                        }
+                    }
+                    .font(.callout)
+                    if !item.body.isEmpty {
+                        Text(item.body)
+                            .font(.body)
+                            .lineSpacing(4)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .background(
+                                Color(nsColor: .textBackgroundColor),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+                            )
+                    }
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxHeight: .infinity)
 
+            Divider()
             HStack(spacing: 8) {
                 Button(EverydayCopy.copyText) { copyNotice(item) }
                 if NoticeLink.openableURL(from: item.url) != nil {
                     Button(EverydayCopy.openLink) { openNoticeLink(item) }
                 }
-                Spacer()
+                Spacer(minLength: 8)
                 Button(EverydayCopy.deleteNotice, role: .destructive) {
                     history.delete(id: item.id)
                     selectedID = nil
                 }
             }
-            .padding(.top, 16)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private func collapsedPreview(_ item: ReceivedNotice) -> String {
