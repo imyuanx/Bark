@@ -9,6 +9,7 @@ struct MainWindowView: View {
     @State private var copied = false
     @State private var addingServer = false
     @State private var newServerAddress = ""
+    @State private var addServerError: String?
     @State private var launchAtLogin = false
     @State private var launchNote: String?
 
@@ -113,14 +114,10 @@ struct MainWindowView: View {
     private var serverForm: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                if addingServer {
-                    addServerFields
-                } else {
-                    Button(EverydayCopy.addServer) {
-                        model.addressError = nil
-                        newServerAddress = ""
-                        addingServer = true
-                    }
+                Button(EverydayCopy.addServer) {
+                    newServerAddress = ""
+                    addServerError = nil
+                    addingServer = true
                 }
                 if model.savedServers.isEmpty {
                     Text(EverydayCopy.noServers)
@@ -142,25 +139,20 @@ struct MainWindowView: View {
             .padding(.bottom, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .sheet(isPresented: $addingServer, onDismiss: cancelAddServer) {
+            addServerDialog
+        }
     }
 
-    private var addServerFields: some View {
-        serverCard {
+    private var addServerDialog: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(EverydayCopy.addServer)
+                .font(.headline)
             TextField("", text: $newServerAddress, prompt: Text(EverydayCopy.addressPlaceholder))
                 .textFieldStyle(.roundedBorder)
                 .onSubmit(commitNewServer)
-            HStack(spacing: 8) {
-                Button(EverydayCopy.addServer, action: commitNewServer)
-                    .keyboardShortcut(.defaultAction)
-                Button(EverydayCopy.cancel) {
-                    addingServer = false
-                    newServerAddress = ""
-                    model.addressError = nil
-                }
-                Spacer(minLength: 0)
-            }
-            if let addressError = model.addressError {
-                Text(addressError)
+            if let addServerError {
+                Text(addServerError)
                     .font(.callout)
                     .foregroundStyle(Color(nsColor: .systemRed))
                     .fixedSize(horizontal: false, vertical: true)
@@ -171,7 +163,16 @@ struct MainWindowView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
+                Button(EverydayCopy.cancel, action: { addingServer = false })
+                    .keyboardShortcut(.cancelAction)
+                Button(EverydayCopy.addServer, action: commitNewServer)
+                    .keyboardShortcut(.defaultAction)
+            }
         }
+        .padding(20)
+        .frame(width: 360)
     }
 
     private func serverRow(_ address: String) -> some View {
@@ -264,10 +265,10 @@ struct MainWindowView: View {
     private func commitNewServer() {
         switch AddressDraft.evaluate(newServerAddress) {
         case .cleared:
-            model.addressError = "请填写主机名，或完整的 http / https 地址。"
+            addServerError = "请填写主机名，或完整的 http / https 地址。"
             return
         case let .rejected(message):
-            model.addressError = message
+            addServerError = message
             return
         case .saved:
             break
@@ -275,12 +276,21 @@ struct MainWindowView: View {
         let previous = model.addressDraft
         model.addressDraft = newServerAddress
         model.saveDraft()
-        if model.addressError != nil {
+        if let error = model.addressError {
             model.addressDraft = previous
+            model.addressError = nil
+            addServerError = error
             return
         }
         newServerAddress = ""
+        addServerError = nil
         addingServer = false
+    }
+
+    /// Escape and 取消 dismiss the sheet. `onDismiss` also runs after a successful add, which only clears the draft.
+    private func cancelAddServer() {
+        newServerAddress = ""
+        addServerError = nil
     }
 
     private func removeSavedServer(_ address: String) {
