@@ -2,7 +2,7 @@
 
 原生 macOS 菜单栏应用，和 iOS / watchOS 工程分开。无签名构建没有 Push entitlement，不能向 APNs 要 token。
 
-English summary: this is an AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. The window has four tabs, 消息, 通知, 服务器, and 设置. 消息 lists notifications this Mac has already received, newest first. 设置 has 在 Dock 中显示 and, on macOS 13, 登录时打开. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible until that switch is turned off, and only while the menu-bar icon is installed. A WidgetKit extension shows the same local list. When notifications are already allowed and the saved server is exactly bark.yuanx.me, a signed build requests an APNs token and POSTs /register with device_type=macos. Other servers, including api.day.app, are not registered. The old registration switches stay default-off and are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points.
+English summary: this is an AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. Messages are their own window. Settings is a second window, opened from the menu bar or Command-comma, with text tabs 通知, 服务器, and 设置 in a capsule at the top. A left click on the menu-bar icon opens messages. A right click opens 打开消息, 设置…, and 退出. Closing the last window leaves the app in the menu bar. The Dock icon stays visible until that switch is turned off, and only while the menu-bar icon is installed. A WidgetKit extension shows the same local list. When notifications are already allowed and the saved server is exactly bark.yuanx.me, a signed build requests an APNs token and POSTs /register with device_type=macos. Other servers, including api.day.app, are not registered. The old registration switches stay default-off and are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points.
 
 ## 首版有什么
 
@@ -12,7 +12,7 @@ English summary: this is an AppKit + SwiftUI menu-bar app. It does not change th
 - Dock 图标默认显示。设置页的「在 Dock 中显示」关掉后立刻隐藏，重新打开还记得。菜单栏图标若没有创建出来，仍会把 Dock 图标留在可见状态。
 - macOS 13 起，设置页可以「登录时打开」。默认不打开。系统若要求批准，同一页会写「请到系统设置里允许登录时打开」。
 - 服务器地址保存在本机 `UserDefaults`。保存 `bark.yuanx.me` 且通知已允许时，会接着要 token 并注册。其它地址保存后不注册。还没有本机密钥时写「还没有设备密钥」。官方地址可以保存，界面会写明这台 Mac 不会向它注册。
-- 窗口有消息、通知、服务器和设置四页。消息页是已经收到的通知。设置页只有 Dock 和登录时打开。没有高级页。点一条带 http 或 https 链接的通知会打开那个链接。
+- 消息是单独的窗口，点一条就在列表里展开。设置是另一扇窗口，顶部是文字胶囊：通知、服务器、设置。菜单栏图标左键打开消息，右键才出菜单。没有高级页。点一条带 http 或 https 链接的通知会打开那个链接。
 
 ## 收到的通知
 

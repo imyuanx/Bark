@@ -7,203 +7,25 @@ struct MainWindowView: View {
     @ObservedObject var tabs: PreferenceTabs
     let requestPermission: () -> Void
     @State private var copied = false
-    @State private var selectedNoticeID: String?
     @State private var launchAtLogin = false
     @State private var launchNote: String?
 
     var body: some View {
-        Group {
-            switch tabs.tab {
-            case .history:
-                historyPage
-            case .notifications:
-                notificationsForm
-            case .server:
-                serverForm
-            case .settings:
-                settingsForm
+        VStack(spacing: 0) {
+            SettingsTabBar(tabs: tabs)
+            Group {
+                switch tabs.tab {
+                case .notifications:
+                    notificationsForm
+                case .server:
+                    serverForm
+                case .settings:
+                    settingsForm
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color(nsColor: .windowBackgroundColor))
-    }
-
-    private var historyPage: some View {
-        Group {
-            if let item = selectedNotice {
-                noticeDetail(item)
-            } else if history.items.isEmpty {
-                Text(EverydayCopy.noMessages)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                noticeList
-            }
-        }
-        .onAppear { history.importDelivered() }
-    }
-
-    private var selectedNotice: ReceivedNotice? {
-        guard let selectedNoticeID else { return nil }
-        return history.items.first { $0.id == selectedNoticeID }
-    }
-
-    private var noticeList: some View {
-        List {
-            ForEach(history.items) { item in
-                Button {
-                    selectedNoticeID = item.id
-                } label: {
-                    noticeRow(item)
-                }
-                .buttonStyle(.plain)
-                .contextMenu {
-                    if NoticeLink.openableURL(from: item.url) != nil {
-                        Button(EverydayCopy.openLink) { openNoticeLink(item) }
-                    }
-                    Button(EverydayCopy.copyText) { copyNotice(item) }
-                    Divider()
-                    Button(EverydayCopy.deleteNotice, role: .destructive) {
-                        history.delete(id: item.id)
-                    }
-                    Divider()
-                    Button(EverydayCopy.clearHistory, role: .destructive) {
-                        DispatchQueue.main.async {
-                            confirmClearHistory()
-                        }
-                    }
-                }
-            }
-        }
-        .listStyle(.inset)
-    }
-
-    private func noticeRow(_ item: ReceivedNotice) -> some View {
-        let preview = previewText(item)
-        return VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(heading(item))
-                    .font(.headline)
-                    .lineLimit(1)
-                Spacer(minLength: 8)
-                Text(rowTime(item.receivedAt))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            if !preview.isEmpty {
-                Text(preview)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-            }
-            if let group = item.group {
-                Text(group)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        }
-        .padding(.vertical, 2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-
-    private func noticeDetail(_ item: ReceivedNotice) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Button {
-                    selectedNoticeID = nil
-                } label: {
-                    Label(EverydayCopy.allMessages, systemImage: "chevron.left")
-                }
-                .buttonStyle(.borderless)
-                .keyboardShortcut(.cancelAction)
-
-                Text(heading(item))
-                    .font(.title3)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                if !item.title.isEmpty && !item.subtitle.isEmpty {
-                    Text(item.subtitle)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if !item.body.isEmpty {
-                    Text(item.body)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if let group = item.group {
-                    Text(group)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                }
-                Text(item.receivedAt.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                HStack(spacing: 12) {
-                    if NoticeLink.openableURL(from: item.url) != nil {
-                        Button(EverydayCopy.openLink) { openNoticeLink(item) }
-                    }
-                    Button(EverydayCopy.copyText) { copyNotice(item) }
-                    Button(EverydayCopy.deleteNotice) {
-                        history.delete(id: item.id)
-                        selectedNoticeID = nil
-                    }
-                }
-            }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    private func confirmClearHistory() {
-        let alert = NSAlert()
-        alert.messageText = EverydayCopy.clearHistoryConfirm
-        alert.alertStyle = .warning
-        alert.addButton(withTitle: EverydayCopy.cancel)
-        alert.addButton(withTitle: EverydayCopy.clearHistory)
-        let clear = {
-            self.history.clear()
-            self.selectedNoticeID = nil
-        }
-        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
-            alert.beginSheetModal(for: window) { response in
-                guard response == .alertSecondButtonReturn else { return }
-                clear()
-            }
-        } else if alert.runModal() == .alertSecondButtonReturn {
-            clear()
-        }
-    }
-
-    private func heading(_ item: ReceivedNotice) -> String {
-        if !item.title.isEmpty { return item.title }
-        if !item.subtitle.isEmpty { return item.subtitle }
-        return EverydayCopy.receivedNotice
-    }
-
-    private func previewText(_ item: ReceivedNotice) -> String {
-        if !item.body.isEmpty { return item.body }
-        if !item.title.isEmpty { return item.subtitle }
-        return ""
-    }
-
-    private func rowTime(_ date: Date) -> String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(date) {
-            return date.formatted(date: .omitted, time: .shortened)
-        }
-        if calendar.component(.year, from: date) == calendar.component(.year, from: Date()) {
-            return date.formatted(.dateTime.month(.abbreviated).day())
-        }
-        return date.formatted(date: .abbreviated, time: .omitted)
     }
 
     private var settingsForm: some View {
@@ -254,22 +76,6 @@ struct MainWindowView: View {
     private func updateLaunchAtLogin(_ enabled: Bool) {
         launchNote = LoginItemPolicy.setEnabled(enabled)
         launchAtLogin = LoginItemPolicy.current().isOn
-    }
-
-    private func openNoticeLink(_ item: ReceivedNotice) {
-        guard let url = NoticeLink.openableURL(from: item.url) else { return }
-        NSWorkspace.shared.open(url)
-    }
-
-    private func copyNotice(_ item: ReceivedNotice) {
-        let text = [item.title, item.subtitle, item.body]
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .joined(separator: "\n")
-        guard !text.isEmpty else { return }
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
     }
 
     private var notificationsForm: some View {
@@ -416,6 +222,207 @@ struct MainWindowView: View {
             return
         }
         NSWorkspace.shared.open(url)
+    }
+}
+
+struct MessageListView: View {
+    @ObservedObject var history: ReceivedHistoryModel
+    @State private var expandedID: String?
+
+    var body: some View {
+        Group {
+            if history.items.isEmpty {
+                Text(EverydayCopy.noMessages)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List {
+                    ForEach(history.items) { item in
+                        Button {
+                            expandedID = expandedID == item.id ? nil : item.id
+                        } label: {
+                            messageRow(item, expanded: expandedID == item.id)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button(EverydayCopy.clearHistory, role: .destructive) {
+                                DispatchQueue.main.async { confirmClearHistory() }
+                            }
+                        }
+                    }
+                }
+                .listStyle(.inset)
+            }
+        }
+        .onAppear { history.importDelivered() }
+    }
+
+    private func messageRow(_ item: ReceivedNotice, expanded: Bool) -> some View {
+        VStack(alignment: .leading, spacing: expanded ? 8 : 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(heading(item))
+                    .font(.headline)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Text(rowTime(item.receivedAt))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            if expanded {
+                if !item.title.isEmpty && !item.subtitle.isEmpty {
+                    Text(item.subtitle)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+                if !item.body.isEmpty {
+                    Text(item.body)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let group = item.group {
+                    Text("\(EverydayCopy.groupLabel)\(group)")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+                HStack(spacing: 8) {
+                    Button(EverydayCopy.copyText) { copyNotice(item) }
+                    if NoticeLink.openableURL(from: item.url) != nil {
+                        Button(EverydayCopy.openLink) { openNoticeLink(item) }
+                    }
+                    Button(EverydayCopy.deleteNotice, role: .destructive) {
+                        history.delete(id: item.id)
+                        if expandedID == item.id {
+                            expandedID = nil
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    Text(EverydayCopy.collapseHint)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } else if !collapsedPreview(item).isEmpty {
+                Text(collapsedPreview(item))
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
+        }
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private func collapsedPreview(_ item: ReceivedNotice) -> String {
+        let body = previewText(item)
+        if let group = item.group, !group.isEmpty {
+            return body.isEmpty ? group : "\(body) · \(group)"
+        }
+        return body
+    }
+
+    private func confirmClearHistory() {
+        let alert = NSAlert()
+        alert.messageText = EverydayCopy.clearHistoryConfirm
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: EverydayCopy.cancel)
+        alert.addButton(withTitle: EverydayCopy.clearHistory)
+        let clear = { self.history.clear(); self.expandedID = nil }
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
+            alert.beginSheetModal(for: window) { response in
+                guard response == .alertSecondButtonReturn else { return }
+                clear()
+            }
+        } else if alert.runModal() == .alertSecondButtonReturn {
+            clear()
+        }
+    }
+
+    private func heading(_ item: ReceivedNotice) -> String {
+        if !item.title.isEmpty { return item.title }
+        if !item.subtitle.isEmpty { return item.subtitle }
+        return EverydayCopy.receivedNotice
+    }
+
+    private func previewText(_ item: ReceivedNotice) -> String {
+        if !item.body.isEmpty { return item.body }
+        if !item.title.isEmpty { return item.subtitle }
+        return ""
+    }
+
+    private func rowTime(_ date: Date) -> String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) {
+            return date.formatted(date: .omitted, time: .shortened)
+        }
+        if calendar.component(.year, from: date) == calendar.component(.year, from: Date()) {
+            return date.formatted(.dateTime.month(.abbreviated).day())
+        }
+        return date.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    private func openNoticeLink(_ item: ReceivedNotice) {
+        guard let url = NoticeLink.openableURL(from: item.url) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    private func copyNotice(_ item: ReceivedNotice) {
+        let text = [item.title, item.subtitle, item.body]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
+        guard !text.isEmpty else { return }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+    }
+}
+
+struct SettingsTabBar: View {
+    @ObservedObject var tabs: PreferenceTabs
+
+    private let items: [(PreferenceTabs.Tab, String)] = [
+        (.notifications, EverydayCopy.notificationField),
+        (.server, EverydayCopy.serverField),
+        (.settings, EverydayCopy.settingsTab)
+    ]
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(items, id: \.0.rawValue) { tab, title in
+                Button(title) { tabs.tab = tab }
+                    .buttonStyle(.plain)
+                    .font(.system(size: NSFont.systemFontSize, weight: tabs.tab == tab ? .semibold : .regular))
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity, minHeight: 28)
+                    .background {
+                        if tabs.tab == tab {
+                            Capsule().fill(Color.primary.opacity(0.10))
+                        }
+                    }
+            }
+        }
+        .padding(3)
+        .settingsGlassCapsule()
+        .frame(width: 280)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func settingsGlassCapsule() -> some View {
+        if #available(macOS 26.0, *) {
+            self.glassEffect(.regular, in: Capsule())
+        } else {
+            self.background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1))
+        }
     }
 }
 

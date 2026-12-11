@@ -15,7 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         UNUserNotificationCenter.current().delegate = self
         let menu = StatusMenuController(
             model: model,
-            openMain: { [weak self] in self?.windows?.showMain() }
+            openMessages: { [weak self] in self?.windows?.showMessages() },
+            openSettings: { [weak self] in self?.windows?.showSettings() }
         )
         statusMenu = menu
         windows = WindowPresenter(model: model, history: history, requestPermission: { [weak self] in
@@ -34,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         installMainMenu()
         applyDockPolicy()
         refreshPermission()
-        windows?.showMain()
+        windows?.showMessages()
         history.importDelivered()
     }
 
@@ -51,7 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         guard urls.contains(where: { $0.scheme?.lowercased() == "barkmac" }) else {
             return
         }
-        windows?.showHistory()
+        windows?.showMessages()
     }
 
     func userNotificationCenter(
@@ -89,7 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         if let url = NoticeLink.openableURL(from: notice?.url) {
             NSWorkspace.shared.open(url)
         } else {
-            windows?.showHistory()
+            windows?.showMessages()
         }
         completionHandler()
     }
@@ -100,7 +101,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         let main = NSMenu()
         let appItem = NSMenuItem()
         main.addItem(appItem)
-        appItem.submenu = NSMenu(title: "Bark Mac")
+        let appMenu = NSMenu(title: "Bark Mac")
+        let settingsItem = NSMenuItem(
+            title: EverydayCopy.settingsMenu,
+            action: #selector(showSettings(_:)),
+            keyEquivalent: ","
+        )
+        settingsItem.target = self
+        appMenu.addItem(settingsItem)
+        appMenu.addItem(.separator())
+        let quitItem = NSMenuItem(
+            title: EverydayCopy.quitApp,
+            action: #selector(quit(_:)),
+            keyEquivalent: "q"
+        )
+        quitItem.target = self
+        appMenu.addItem(quitItem)
+        appItem.submenu = appMenu
 
         let fileItem = NSMenuItem()
         main.addItem(fileItem)
@@ -135,8 +152,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         _ = flag
-        windows?.showMain()
+        windows?.showMessages()
         return true
+    }
+
+    @objc private func showSettings(_ sender: Any?) {
+        windows?.showSettings()
+    }
+
+    @objc private func quit(_ sender: Any?) {
+        NSApp.terminate(sender)
     }
 
     private func applyDockPolicy() {

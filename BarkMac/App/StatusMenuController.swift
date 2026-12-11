@@ -2,16 +2,21 @@ import AppKit
 
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let model: AppModel
-    private let openMain: () -> Void
+    private let openMessages: () -> Void
+    private let openSettings: () -> Void
     private var statusItem: NSStatusItem?
+    private let menu = NSMenu()
 
     var isInstalled: Bool {
         statusItem?.button != nil
     }
 
-    init(model: AppModel, openMain: @escaping () -> Void) {
+    init(model: AppModel, openMessages: @escaping () -> Void, openSettings: @escaping () -> Void) {
         self.model = model
-        self.openMain = openMain
+        self.openMessages = openMessages
+        self.openSettings = openSettings
+        super.init()
+        menu.delegate = self
     }
 
     func install() {
@@ -25,34 +30,22 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             button.image = image
             button.imagePosition = .imageOnly
             button.toolTip = "Bark Mac"
-            button.setAccessibilityLabel("Bark 菜单")
+            button.setAccessibilityLabel("Bark")
+            button.target = self
+            button.action = #selector(handleClick(_:))
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
-        let menu = NSMenu()
-        menu.delegate = self
-        item.menu = menu
         statusItem = item
         rebuild()
     }
 
     func rebuild() {
-        guard let menu = statusItem?.menu else {
-            return
-        }
         menu.removeAllItems()
-        let url = PushLink.copyableURL(
-            baseAddress: model.serverAddress,
-            independentKey: model.independentKey
-        )
-        addDisabled(EverydayCopy.menuStatus(
-            permissionName: model.permissionText,
-            serverAddress: model.serverAddress,
-            hasPushLink: url != nil
-        ))
+        addAction(EverydayCopy.openMessages, action: #selector(openMessageWindow), key: "o")
+        let settings = addAction(EverydayCopy.settingsMenu, action: #selector(openSettingsWindow), key: ",")
+        settings.keyEquivalentModifierMask = [.command]
         menu.addItem(.separator())
-        addAction(EverydayCopy.openWindow, action: #selector(openMainWindow), key: "o", enabled: true)
-        addAction(EverydayCopy.copyLink, action: #selector(copyPushURL), key: "", enabled: url != nil)
-        menu.addItem(.separator())
-        addAction(EverydayCopy.quit, action: #selector(quit), key: "q", enabled: true)
+        addAction(EverydayCopy.quitApp, action: #selector(quit), key: "q")
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -60,33 +53,32 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         rebuild()
     }
 
-    private func addDisabled(_ title: String) {
-        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        item.isEnabled = false
-        statusItem?.menu?.addItem(item)
+    @objc private func handleClick(_ sender: NSStatusBarButton) {
+        let event = NSApp.currentEvent
+        let control = event?.modifierFlags.contains(.control) == true
+        let right = event?.type == .rightMouseUp
+        if control || right {
+            rebuild()
+            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height), in: sender)
+        } else {
+            openMessages()
+        }
     }
 
-    private func addAction(_ title: String, action: Selector, key: String, enabled: Bool) {
+    @discardableResult
+    private func addAction(_ title: String, action: Selector, key: String) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
         item.target = self
-        item.isEnabled = enabled
-        statusItem?.menu?.addItem(item)
+        menu.addItem(item)
+        return item
     }
 
-    @objc private func openMainWindow() {
-        openMain()
+    @objc private func openMessageWindow() {
+        openMessages()
     }
 
-    @objc private func copyPushURL() {
-        guard let url = PushLink.copyableURL(
-            baseAddress: model.serverAddress,
-            independentKey: model.independentKey
-        ) else {
-            return
-        }
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(url, forType: .string)
+    @objc private func openSettingsWindow() {
+        openSettings()
     }
 
     @objc private func quit() {
