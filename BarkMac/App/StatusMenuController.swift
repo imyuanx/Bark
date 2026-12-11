@@ -43,7 +43,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     func rebuild() {
         menu.removeAllItems()
         addAction(EverydayCopy.openMessages, action: #selector(openMessageWindow), key: "o")
-        let settings = addAction(EverydayCopy.settingsMenu, action: #selector(openSettingsWindow), key: ",")
+        let settings = addAction(EverydayCopy.settingsTab, action: #selector(openSettingsWindow), key: ",")
         settings.keyEquivalentModifierMask = [.command]
         menu.addItem(.separator())
         addAction(EverydayCopy.quitApp, action: #selector(quit), key: "q")
