@@ -417,7 +417,7 @@ struct MessageListView: View {
             BarTextButton(title: EverydayCopy.cancel, action: clearMarks)
             if markedNotices.count > 1 {
                 selectionDivider
-                BarTextButton(title: EverydayCopy.deleteNotice, red: true, action: deleteMarked)
+                BarTextButton(title: EverydayCopy.deleteNotice, red: true, action: confirmDeleteMarked)
                 selectionDivider
                 BarTextButton(title: EverydayCopy.copyText, action: copyMarked)
             }
@@ -529,8 +529,7 @@ struct MessageListView: View {
             Divider()
             HStack(spacing: 8) {
                 RedTitleButton(title: EverydayCopy.deleteNotice, bordered: true) {
-                    deleteNotice(item)
-                    selectedID = nil
+                    confirmDeleteOne(item)
                 }
                 Spacer(minLength: 8)
                 Button(EverydayCopy.copyText) { copyNotice(item) }
@@ -554,24 +553,57 @@ struct MessageListView: View {
     }
 
     private func confirmClearHistory() {
-        let alert = NSAlert()
-        alert.messageText = EverydayCopy.clearHistoryConfirm
-        alert.alertStyle = .warning
-        alert.addButton(withTitle: EverydayCopy.cancel)
-        alert.addButton(withTitle: EverydayCopy.clearHistory)
-        let clear = {
+        confirm(
+            message: EverydayCopy.clearHistoryConfirm,
+            actionTitle: EverydayCopy.clearHistory
+        ) {
             self.history.clear()
             self.selectedID = nil
             self.markedIDs.removeAll()
             self.rangeAnchor = nil
         }
+    }
+
+    /// 取消 is the default button. The destructive button is red. Cancel runs nothing.
+    private func confirm(message: String, actionTitle: String, perform: @escaping () -> Void) {
+        let alert = NSAlert()
+        alert.messageText = message
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: EverydayCopy.cancel)
+        alert.addButton(withTitle: actionTitle)
+        if alert.buttons.count > 1 {
+            let action = alert.buttons[1]
+            action.hasDestructiveAction = true
+            action.contentTintColor = .systemRed
+        }
         if let window = NSApp.keyWindow ?? NSApp.mainWindow {
             alert.beginSheetModal(for: window) { response in
                 guard response == .alertSecondButtonReturn else { return }
-                clear()
+                perform()
             }
         } else if alert.runModal() == .alertSecondButtonReturn {
-            clear()
+            perform()
+        }
+    }
+
+    private func confirmDeleteOne(_ item: ReceivedNotice) {
+        confirm(message: EverydayCopy.deleteOneConfirm, actionTitle: EverydayCopy.deleteNotice) {
+            self.deleteNotice(item)
+            if self.selectedID == item.id {
+                self.selectedID = nil
+            }
+        }
+    }
+
+    private func confirmDeleteMarked() {
+        let ids = Set(markedNotices.map(\.id))
+        guard !ids.isEmpty else { return }
+        confirm(message: EverydayCopy.deleteManyConfirm(ids.count), actionTitle: EverydayCopy.deleteNotice) {
+            self.history.delete(ids: ids)
+            self.markedIDs.subtract(ids)
+            if let anchor = self.rangeAnchor, !self.markedIDs.contains(anchor) {
+                self.rangeAnchor = self.markedIDs.first
+            }
         }
     }
 
@@ -657,15 +689,6 @@ struct MessageListView: View {
         }
     }
 
-    private func deleteMarked() {
-        let ids = Set(markedNotices.map(\.id))
-        history.delete(ids: ids)
-        markedIDs.subtract(ids)
-        if let rangeAnchor, !markedIDs.contains(rangeAnchor) {
-            self.rangeAnchor = markedIDs.first
-        }
-    }
-
     private func clearMarks() {
         markedIDs.removeAll()
         rangeAnchor = nil
@@ -717,8 +740,8 @@ struct MessageListView: View {
             items.append(RowMenuItem(title: EverydayCopy.openLink) { openNoticeLink(item) })
         }
         items.append(RowMenuItem(title: EverydayCopy.deleteNotice, destructive: true) {
-            deleteNotice(item)
-            if selectedID == item.id { selectedID = nil }
+            let target = item
+            DispatchQueue.main.async { self.confirmDeleteOne(target) }
         })
         items.append(RowMenuItem(title: EverydayCopy.clearHistory, destructive: true, separatorBefore: true) {
             DispatchQueue.main.async { confirmClearHistory() }

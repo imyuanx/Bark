@@ -276,6 +276,8 @@ final class PolicyTests: XCTestCase {
             EverydayCopy.historyTab,
             EverydayCopy.allMessages,
             EverydayCopy.deleteNotice,
+            EverydayCopy.deleteOneConfirm,
+            EverydayCopy.deleteManyConfirm(3),
             EverydayCopy.clearHistory,
             EverydayCopy.clearHistoryConfirm,
             EverydayCopy.cancel,

@@ -75,8 +75,13 @@ enum EverydayCopy {
     static let historyTab = "消息"
     static let allMessages = "全部消息"
     static let deleteNotice = "删除"
+    static let deleteOneConfirm = "要删除这条消息吗？"
     static let clearHistory = "清除全部"
     static let clearHistoryConfirm = "要清除全部消息吗？"
+
+    static func deleteManyConfirm(_ count: Int) -> String {
+        "要删除这 \(count) 条消息吗？"
+    }
     static let cancel = "取消"
     static let receivedNotice = "一条通知"
     static let settingsTab = "设置"
