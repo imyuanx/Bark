@@ -18,6 +18,8 @@ final class AppModel: ObservableObject {
     @Published var apnsStage: APNsTokenStage
     @Published var backendStage: BackendStage
     @Published var savedServers: [String]
+    /// Device key for each saved server address. Not a single shared slot.
+    @Published private(set) var serverKeys: [String: String]
     @Published var archiveReceived: Bool
     @Published var crypto = CryptoSettings(algorithm: "AES256", mode: "CBC", padding: "pkcs7", key: "", iv: "")
     @Published var cryptoNote: String?
@@ -62,6 +64,10 @@ final class AppModel: ObservableObject {
         apnsStage = .notRequested
         backendStage = .notRequested
         savedServers = Self.storedServers(defaults)
+        serverKeys = ServerKeyBook.adoptingLegacy(
+            defaults.string(forKey: KeyIsolation.independentKeyDefaultsKey),
+            into: Self.storedKeyMap(defaults)
+        )
         archiveReceived = Self.storedBool(
             defaults, key: AppStorageKeys.archiveReceived, defaultValue: ArchivePolicy.defaultOn
         )
@@ -74,18 +80,15 @@ final class AppModel: ObservableObject {
             savedServers = SavedServers.adding(serverAddress, to: savedServers)
             persistServers()
         }
+        persistServerKeys()
         refreshSounds()
         mirrorSharedSettings()
     }
 
     /// Reads only this app's own key slot. Legacy iOS keys are never consulted.
+    /// Key for the server that is selected now. Other servers keep their own keys.
     var independentKey: String? {
-        guard let stored = defaults.string(forKey: KeyIsolation.independentKeyDefaultsKey) else {
-            return nil
-        }
-        return KeyIsolation.independentKey(in: [
-            KeyIsolation.independentKeyDefaultsKey: stored
-        ])
+        ServerKeyBook.key(for: serverAddress, in: serverKeys)
     }
 
     var stages: DeliveryStages {
@@ -274,11 +277,12 @@ final class AppModel: ObservableObject {
 
     /// Explicit only. Sends only when RegistrationGate allows it.
     func runBackendRegistration() {
+        let registeredAddress = serverAddress
         let outcome = RegistrationAttempt.perform(registrationInput) { request in
             self.backendStage = .waiting
             LiveBarkRegisterTransport.send(request) { result in
                 DispatchQueue.main.async {
-                    self.finishRegistration(result)
+                    self.finishRegistration(result, for: registeredAddress)
                 }
             }
         }
@@ -288,7 +292,7 @@ final class AppModel: ObservableObject {
         backendStage = .blocked(RegistrationGate.blockReason(outcome))
     }
 
-    private func finishRegistration(_ result: Result<Data, Error>) {
+    private func finishRegistration(_ result: Result<Data, Error>, for registeredAddress: String) {
         switch result {
         case let .success(data):
             guard let key = RegistrationResponse.macKey(from: data, legacyValues: []) else {
@@ -296,12 +300,20 @@ final class AppModel: ObservableObject {
                 linkNote = "没能拿到推送链接"
                 return
             }
-            defaults.set(key, forKey: KeyIsolation.independentKeyDefaultsKey)
+            serverKeys = ServerKeyBook.storing(key, for: registeredAddress, in: serverKeys)
+            persistServerKeys()
+            if RegistrationPolicy.isCompatibleSelfHosted(registeredAddress) {
+                defaults.set(key, forKey: KeyIsolation.independentKeyDefaultsKey)
+            }
             backendStage = .accepted
-            linkNote = ""
+            if ServerKeyBook.canonical(serverAddress) == ServerKeyBook.canonical(registeredAddress) {
+                linkNote = ""
+            }
         case .failure:
             backendStage = .failed("没能拿到推送链接。")
-            linkNote = "没能拿到推送链接"
+            if ServerKeyBook.canonical(serverAddress) == ServerKeyBook.canonical(registeredAddress) {
+                linkNote = "没能拿到推送链接"
+            }
         }
     }
 
@@ -317,6 +329,12 @@ final class AppModel: ObservableObject {
     private func persistServers() {
         if let data = try? JSONEncoder().encode(savedServers) {
             defaults.set(data, forKey: AppStorageKeys.savedServers)
+        }
+    }
+
+    private func persistServerKeys() {
+        if let data = try? JSONEncoder().encode(serverKeys) {
+            defaults.set(data, forKey: AppStorageKeys.serverKeys)
         }
     }
 
@@ -340,6 +358,14 @@ final class AppModel: ObservableObject {
             return
         }
         deviceTokenPreview = "\(deviceToken.prefix(4))…\(deviceToken.suffix(4))"
+    }
+
+    private static func storedKeyMap(_ defaults: UserDefaults) -> [String: String] {
+        guard let data = defaults.data(forKey: AppStorageKeys.serverKeys),
+              let map = try? JSONDecoder().decode([String: String].self, from: data) else {
+            return [:]
+        }
+        return map
     }
 
     private static func storedServers(_ defaults: UserDefaults) -> [String] {

@@ -105,14 +105,14 @@ bash BarkMac/scripts/unsigned-build.sh
 小组件还要另外登记。现有的 Push 描述文件只覆盖主应用的推送，不包含小组件的 App ID，也不包含 App Group。需要：
 
 - 主应用 App ID，候选 `me.yuanx.BarkMac`，保留 Push。
-- 小组件 App ID，候选 `me.yuanx.BarkMac.Widget`。无签名构建用的是 `local.barkmac.unsigned.widget`。
+- 小组件 App ID 跟着主应用：主应用是 `me.yuanx.BarkMac` 时，小组件是 `me.yuanx.BarkMac.Widget`。无签名构建的主应用是 `local.barkmac.unsigned`，小组件就是 `local.barkmac.unsigned.Widget`。通知扩展的 id 用 `BARK_MAC_NSE_BUNDLE_ID`，可以单独改。
 - 两边都打开 App Groups。Developer ID（不经过 Mac App Store）的 entitlement 字符串必须带 Team ID 前缀，示例在 `BarkMac/Signing/AppGroup.entitlements.example`：`$(TeamIdentifierPrefix)group.me.yuanx.BarkMac`。
 - `Local.xcconfig` 里把 `BARK_MAC_APP_GROUP` 设成和 entitlement 完全相同的字符串，并把 `BARK_MAC_WIDGET_BUNDLE_ID` 设成查重后的小组件 bundle id。真实 Team ID 仍只放在这个 gitignore 文件里。
 - 小组件自己的描述文件或签名身份，和主应用同一个 Team。Push 描述文件不能拿来签扩展。
 
 没有这些之前，无签名构建可以编出扩展，但不能当成小组件已经能在真机上读到历史。
 
-通知服务扩展用来在横幅出现前解密，并给自定义提示音一个系统能找到的位置。它同样要单独的 App ID，候选 `me.yuanx.BarkMac.NotificationService`，无签名构建用 `local.barkmac.unsigned.notification`。它要和主应用、小组件同一个 App Group，这样才读得到 `shared-settings.json` 和 `Library/Sounds`。现有的 Push 描述文件不包含这个 App ID，也不包含 App Group。扩展自己不需要 Push entitlement。macOS 10.14 起有 `UNNotificationServiceExtension`，系统只在通知会显示并且 `aps.mutable-content` 为 1 时调用它。没有签上这个扩展时，加密和解密仍会在 Bark Mac 自己正在运行时进行；自定义提示音也会由正在运行的应用播放。应用没在运行、扩展又没装上时，横幅里的密文解不开，自定义声音也不会由系统播放。
+通知服务扩展用来在横幅出现前解密，并给自定义提示音一个系统能找到的位置。它同样要单独的 App ID，候选 `me.yuanx.BarkMac.NotificationService`，无签名构建用 `local.barkmac.unsigned.notification`。它要和主应用、小组件同一个 App Group，这样才读得到 `shared-settings.json` 和 `Library/Sounds`。现有的 Push 描述文件不包含这个 App ID，也不包含 App Group。扩展自己不需要 Push entitlement。macOS 10.14 起有 `UNNotificationServiceExtension`，系统只在通知会显示并且 `aps.mutable-content` 为 1 时调用它。没有签上这个扩展时，Bark Mac 正在运行仍会把密文解密后写入消息列表。`willPresent` 不能改横幅的标题或正文，所以横幅仍是 APNs 原来的内容，密文不会在横幅里变成明文。应用没在运行、扩展又没装上时，横幅同样不解，消息列表也要等下次还能看到这条通知时才补上。自定义提示音在应用运行时由应用自己播放，这时不再同时让系统再播一声。扩展没装上时，系统不会播放导入的提示音。
 
 GitHub Run Id 是官方 iOS 打包信息，这个 Mac 工程没有那一项。关于里显示的是版本号。
 

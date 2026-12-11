@@ -2,6 +2,29 @@ import XCTest
 @testable import BarkMacCore
 
 final class EverydayFeatureTests: XCTestCase {
+    func testEachServerKeepsItsOwnKey() {
+        var map = ServerKeyBook.adoptingLegacy("yuanx-key", into: [:])
+        XCTAssertEqual(ServerKeyBook.key(for: "bark.yuanx.me", in: map), "yuanx-key")
+        XCTAssertEqual(ServerKeyBook.key(for: "https://bark.yuanx.me/", in: map), "yuanx-key")
+        map = ServerKeyBook.storing("other-key", for: "https://bark.example", in: map)
+        XCTAssertEqual(ServerKeyBook.key(for: "https://bark.yuanx.me", in: map), "yuanx-key")
+        XCTAssertEqual(ServerKeyBook.key(for: "https://bark.example", in: map), "other-key")
+        XCTAssertNil(ServerKeyBook.key(for: "https://api.day.app", in: map))
+        let removed = SavedServers.removing("https://bark.yuanx.me", from: [
+            "https://bark.yuanx.me",
+            "https://bark.example"
+        ])
+        XCTAssertEqual(removed, ["https://bark.example"])
+        XCTAssertEqual(ServerKeyBook.key(for: ServerKeyBook.compatibleAddress, in: map), "yuanx-key")
+        map = ServerKeyBook.storing("yuanx-new", for: "https://bark.yuanx.me", in: map)
+        XCTAssertEqual(ServerKeyBook.key(for: "https://bark.example", in: map), "other-key")
+        XCTAssertEqual(ServerKeyBook.key(for: "https://bark.yuanx.me", in: map), "yuanx-new")
+        XCTAssertEqual(
+            ServerKeyBook.adoptingLegacy("ignored", into: map)["https://bark.yuanx.me"],
+            "yuanx-new"
+        )
+    }
+
     func testArchiveFlagOverridesTheSwitch() {
         XCTAssertTrue(ArchivePolicy.shouldStore(preferenceOn: true, payloadFlag: nil))
         XCTAssertFalse(ArchivePolicy.shouldStore(preferenceOn: false, payloadFlag: nil))

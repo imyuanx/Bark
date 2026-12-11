@@ -11,6 +11,7 @@ enum AppStorageKeys {
     static let archiveReceived = "barkmac.archiveReceived"
     static let savedServers = "barkmac.savedServers"
     static let cryptoSettings = "barkmac.cryptoSettings"
+    static let serverKeys = "barkmac.serverKeys"
 
     /// Keys this app is allowed to write. Legacy iOS keys and the device token are absent.
     static let written: Set<String> = [
@@ -23,6 +24,7 @@ enum AppStorageKeys {
         signingAcknowledged,
         archiveReceived,
         savedServers,
-        cryptoSettings
+        cryptoSettings,
+        serverKeys
     ]
 }

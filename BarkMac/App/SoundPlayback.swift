@@ -1,7 +1,8 @@
 import AppKit
 
 enum SoundPlayback {
-    static func play(userInfo: [AnyHashable: Any], directory: URL) {
+    @discardableResult
+    static func play(userInfo: [AnyHashable: Any], directory: URL) -> Bool {
         var fields = ReceivedUserInfo.normalize(userInfo)
         if let data = UserDefaults.standard.data(forKey: AppStorageKeys.cryptoSettings),
            let settings = try? JSONDecoder().decode(CryptoSettings.self, from: data),
@@ -11,8 +12,12 @@ enum SoundPlayback {
         let named = fields["sound"] as? String
             ?? ((fields["aps"] as? [String: Any])?["sound"] as? String)
         guard let named, let url = SoundLibrary.existingFile(named: named, in: directory) else {
-            return
+            return false
         }
-        NSSound(contentsOf: url, byReference: true)?.play()
+        guard let sound = NSSound(contentsOf: url, byReference: true) else {
+            return false
+        }
+        sound.play()
+        return true
     }
 }

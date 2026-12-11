@@ -7,9 +7,12 @@ CODE_SIGNING_ALLOWED = NO
 CODE_SIGNING_REQUIRED = NO
 CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO
 ENABLE_HARDENED_RUNTIME = NO
-PRODUCT_BUNDLE_IDENTIFIER = local.barkmac.unsigned
+BARK_MAC_APP_BUNDLE_ID = local.barkmac.unsigned
+PRODUCT_BUNDLE_IDENTIFIER = $(BARK_MAC_APP_BUNDLE_ID)
 BARK_MAC_APP_GROUP = group.me.yuanx.BarkMac
-BARK_MAC_WIDGET_BUNDLE_ID = local.barkmac.unsigned.widget
-BARK_MAC_NSE_BUNDLE_ID = local.barkmac.unsigned.notification
+// Signed app id me.yuanx.BarkMac makes this me.yuanx.BarkMac.Widget.
+BARK_MAC_WIDGET_BUNDLE_ID = $(BARK_MAC_APP_BUNDLE_ID).Widget
+// Override in Local.xcconfig when the extension id should differ.
+BARK_MAC_NSE_BUNDLE_ID = $(BARK_MAC_APP_BUNDLE_ID).notification
 
 #include? "Local.xcconfig"

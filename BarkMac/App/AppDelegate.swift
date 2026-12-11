@@ -60,8 +60,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         history.record(notification: notification)
-        SoundPlayback.play(userInfo: notification.request.content.userInfo, directory: model.soundsDirectory())
-        completionHandler([.banner, .list, .sound, .badge])
+        let playedCustomSound = SoundPlayback.play(
+            userInfo: notification.request.content.userInfo,
+            directory: model.soundsDirectory()
+        )
+        var options: UNNotificationPresentationOptions = [.banner, .list, .badge]
+        if !playedCustomSound {
+            options.insert(.sound)
+        }
+        completionHandler(options)
     }
 
     func userNotificationCenter(

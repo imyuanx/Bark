@@ -31,7 +31,7 @@ struct SettingsExtras: View {
         DisclosureGroup(EverydayCopy.soundsSection) {
             VStack(alignment: .leading, spacing: 8) {
                 if model.soundNames.isEmpty {
-                    Text(EverydayCopy.noMessages)
+                    Text(EverydayCopy.noSounds)
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(model.soundNames, id: \.self) { name in
@@ -105,9 +105,9 @@ struct SettingsExtras: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try data.write(to: url, options: .atomic)
-            backupNote = EverydayCopy.copied
+            backupNote = EverydayCopy.exported
         } catch {
-            backupNote = EverydayCopy.importFailed
+            backupNote = EverydayCopy.exportFailed
         }
     }
 
@@ -116,13 +116,15 @@ struct SettingsExtras: View {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.json]
-        guard panel.runModal() == .OK, let url = panel.url, let data = try? Data(contentsOf: url) else {
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let data = try? Data(contentsOf: url) else {
+            backupNote = EverydayCopy.importFailed
             return
         }
         if history.importData(data) == nil {
             backupNote = EverydayCopy.importFailed
         } else {
-            backupNote = EverydayCopy.copied
+            backupNote = EverydayCopy.imported
         }
     }
 

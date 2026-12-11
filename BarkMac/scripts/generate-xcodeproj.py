@@ -77,6 +77,7 @@ def main() -> None:
             "RegistrationPolicy.swift",
             "ReceivedHistory.swift",
             "SavedServers.swift",
+            "ServerKeyBook.swift",
             "SoundLibrary.swift",
             "WindowPolicy.swift",
         ],
