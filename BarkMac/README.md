@@ -2,22 +2,22 @@
 
 原生 macOS 菜单栏应用，和 iOS / watchOS 工程分开。无签名构建没有 Push entitlement，不能向 APNs 要 token。
 
-English summary: this is an AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. The window has three tabs, 消息, 通知, and 服务器. 消息 lists notifications this Mac has already received, newest first. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible. When notifications are already allowed and the saved server is exactly bark.yuanx.me, a signed build requests an APNs token and POSTs /register with device_type=macos. Other servers, including api.day.app, are not registered. The old registration switches stay default-off and are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points.
+English summary: this is an AppKit + SwiftUI menu-bar app. It does not change the iOS or watch targets. The window has four tabs, 消息, 通知, 服务器, and 设置. 消息 lists notifications this Mac has already received, newest first. 设置 has one switch, 在 Dock 中显示. The selected tab is a light knob in that slot. Closing the last window leaves the app in the menu bar. The Dock icon stays visible until that switch is turned off, and only while the menu-bar icon is installed. When notifications are already allowed and the saved server is exactly bark.yuanx.me, a signed build requests an APNs token and POSTs /register with device_type=macos. Other servers, including api.day.app, are not registered. The old registration switches stay default-off and are not shown. The menu-bar icon keeps the Bark mark's proportions at about 26×9 points.
 
 ## 首版有什么
 
 - 菜单栏图标一直在，按标记原来的宽高比，大约 26×9 点，不用红色方标。菜单只有一行状态、打开窗口、复制推送链接和退出。
 - 复制推送链接只有在本应用自己的 key 非空、并且地址可用时才可点。菜单标题里不放 key。
 - 关闭最后一扇窗口后继续留在菜单栏。窗口里没有这个开关。
-- Dock 图标保持显示。窗口里没有隐藏 Dock 的开关。菜单栏图标若没有创建出来，仍会把 Dock 图标留在可见状态。
+- Dock 图标默认显示。设置页的「在 Dock 中显示」关掉后立刻隐藏，重新打开还记得。菜单栏图标若没有创建出来，仍会把 Dock 图标留在可见状态。
 - 服务器地址保存在本机 `UserDefaults`。保存 `bark.yuanx.me` 且通知已允许时，会接着要 token 并注册。其它地址保存后不注册。还没有本机密钥时写「还没有设备密钥」。官方地址可以保存，界面会写明这台 Mac 不会向它注册。
-- 窗口有消息、通知和服务器三页。消息页是已经收到的通知。没有设置页，也没有高级页。
+- 窗口有消息、通知、服务器和设置四页。消息页是已经收到的通知。设置页只有「在 Dock 中显示」。没有高级页。
 
 ## 收到的通知
 
 窗口的第一页是「消息」。每一行显示标题和时间，有正文或分组时一并显示。载荷里的 `group` 才算分组。新的在上面。还没有通知时只写「还没有消息」。
 
-点一行可以看完整正文。右键一行可以删除。右键里的「清除全部」会先询问。没有单独的设置页。
+点一行可以看完整正文。右键一行可以删除。右键里的「清除全部」会先询问。删除和清除都在消息页上。
 
 记录写在本机 `~/Library/Application Support/BarkMac/received-notifications.json`，重新打开还在。写入来自三处：应用正在运行时的远程通知回调、用户点开通知、以及回到前台时通知中心里还在的通知。静默推送没有可见文字，不进列表。同一条通知从两个回调进来只留一行。这里不向服务器拉历史，也不解密。列表有内容不表示服务端投递已经成功。
 

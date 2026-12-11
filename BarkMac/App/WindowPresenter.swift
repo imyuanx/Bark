@@ -6,6 +6,7 @@ final class PreferenceTabs: ObservableObject {
         case history
         case notifications
         case server
+        case settings
     }
 
     @Published var tab: Tab = .history
@@ -186,7 +187,8 @@ final class PreferenceToolbar: NSObject, NSToolbarDelegate {
         let control = CapsuleTabControl(titles: [
             EverydayCopy.historyTab,
             EverydayCopy.notificationField,
-            EverydayCopy.serverField
+            EverydayCopy.serverField,
+            EverydayCopy.settingsTab
         ])
         self.control = control
         super.init()

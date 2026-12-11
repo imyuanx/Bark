@@ -283,6 +283,7 @@ final class PolicyTests: XCTestCase {
             EverydayCopy.addressPlaceholder,
             EverydayCopy.serverField,
             EverydayCopy.settingsTab,
+            EverydayCopy.showDock,
             EverydayCopy.noKey,
             EverydayCopy.keyNeedsServer,
             EverydayCopy.noMessages,

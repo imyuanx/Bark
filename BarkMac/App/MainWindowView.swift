@@ -18,6 +18,8 @@ struct MainWindowView: View {
                 notificationsForm
             case .server:
                 serverForm
+            case .settings:
+                settingsForm
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -191,6 +193,25 @@ struct MainWindowView: View {
         return date.formatted(date: .abbreviated, time: .omitted)
     }
 
+    private var settingsForm: some View {
+        Form {
+            Section {
+                Toggle(EverydayCopy.showDock, isOn: Binding(
+                    get: { model.showDockIcon },
+                    set: { model.setShowDock($0) }
+                ))
+                .macSwitchToggle()
+                if !model.statusNote.isEmpty {
+                    Text(model.statusNote)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .macGroupedForm()
+    }
+
     private var notificationsForm: some View {
         Form {
             Section {
@@ -331,6 +352,15 @@ private extension View {
     func macGroupedForm() -> some View {
         if #available(macOS 13.0, *) {
             self.formStyle(.grouped)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func macSwitchToggle() -> some View {
+        if #available(macOS 13.0, *) {
+            self.toggleStyle(.switch)
         } else {
             self
         }
