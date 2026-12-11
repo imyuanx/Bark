@@ -411,37 +411,35 @@ struct MessageListView: View {
         .background(EmptyListClick(onEmpty: clearMarks))
     }
 
-    /// 取消 stays visible for any selection. Delete and copy appear only once two or more rows are marked.
+    /// One short capsule. Glass is a background only, so it cannot take the clicks or grow over the list.
     private var selectionBar: some View {
-        HStack(spacing: 16) {
-            Button(EverydayCopy.cancel, action: clearMarks)
-                .buttonStyle(.borderless)
+        HStack(spacing: 0) {
+            BarTextButton(title: EverydayCopy.cancel, action: clearMarks)
             if markedNotices.count > 1 {
-                batchBar
+                selectionDivider
+                BarTextButton(title: EverydayCopy.deleteNotice, red: true, action: deleteMarked)
+                selectionDivider
+                BarTextButton(title: EverydayCopy.copyText, action: copyMarked)
             }
+        }
+        .padding(.horizontal, 4)
+        .frame(height: 32)
+        .fixedSize(horizontal: true, vertical: true)
+        .background {
+            CapsuleFill()
+                .allowsHitTesting(false)
         }
         .padding(.top, 8)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity)
     }
 
-    /// Glass sits behind the controls. A glass effect on the buttons themselves was taking the click.
-    private var batchBar: some View {
-        HStack(spacing: 0) {
-            BarTextButton(title: EverydayCopy.deleteNotice, red: true, action: deleteMarked)
-            Rectangle()
-                .fill(Color.primary.opacity(0.18))
-                .frame(width: 1, height: 14)
-                .padding(.horizontal, 2)
-                .allowsHitTesting(false)
-            BarTextButton(title: EverydayCopy.copyText, red: false, action: copyMarked)
-        }
-        .padding(.horizontal, 4)
-        .fixedSize(horizontal: true, vertical: true)
-        .background {
-            CapsuleFill()
-                .allowsHitTesting(false)
-        }
+    private var selectionDivider: some View {
+        Rectangle()
+            .fill(Color.primary.opacity(0.18))
+            .frame(width: 1, height: 14)
+            .padding(.horizontal, 2)
+            .allowsHitTesting(false)
     }
 
     @ViewBuilder
