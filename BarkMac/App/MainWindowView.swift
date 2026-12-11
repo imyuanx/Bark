@@ -483,8 +483,8 @@ struct MessageListView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 16)
-            .padding(.top, 2)
-            .padding(.bottom, 8)
+            .padding(.top, 18)
+            .padding(.bottom, 12)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
