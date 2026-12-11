@@ -182,40 +182,52 @@ struct MainWindowView: View {
 
     private func serverRow(_ address: String) -> some View {
         let inUse = address == model.serverAddress
-        let host = serverHost(address)
+        let caption = serverCaption(address, inUse: inUse)
         return HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(host)
+                Text(serverHost(address))
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(serverDetail(address, inUse: inUse))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let caption {
+                    Text(caption)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if inUse {
                 Text(EverydayCopy.inUse)
                     .foregroundStyle(.secondary)
                 if let url = pushURL {
-                    Button(copied ? EverydayCopy.copied : EverydayCopy.copyLink) {
+                    Button {
                         copy(url)
+                    } label: {
+                        Image(systemName: copied ? "checkmark" : "doc.on.doc")
                     }
-                    .accessibilityLabel(EverydayCopy.copyLink)
+                    .buttonStyle(.borderless)
+                    .help(copied ? EverydayCopy.copied : EverydayCopy.copyLink)
+                    .accessibilityLabel(copied ? EverydayCopy.copied : EverydayCopy.copyLink)
                 }
             } else {
                 Button(EverydayCopy.useServer) {
                     model.selectServer(address)
                 }
             }
-            Button(EverydayCopy.removeServer) {
+            Button {
                 removeSavedServer(address)
+            } label: {
+                Image(systemName: "trash")
+                    .foregroundStyle(Color(nsColor: .systemRed))
             }
+            .buttonStyle(.borderless)
+            .help(EverydayCopy.removeServer)
+            .accessibilityLabel(EverydayCopy.removeServer)
         }
     }
 
-    /// Host as the row title. The stored address stays on the second line so a bare URL is not the only label.
+    /// One line is the host. A second line appears only to explain a missing push link or a server notice.
     private func serverHost(_ address: String) -> String {
         guard case let .saved(saved) = AddressDraft.evaluate(address),
               let host = URL(string: saved)?.host,
@@ -226,19 +238,15 @@ struct MainWindowView: View {
         return host
     }
 
-    private func serverDetail(_ address: String, inUse: Bool) -> String {
-        if inUse {
-            if pushURL == nil {
-                if model.independentKey != nil {
-                    return EverydayCopy.keyNeedsServer
-                }
-                return model.linkNote.isEmpty ? EverydayCopy.noKey : model.linkNote
+    private func serverCaption(_ address: String, inUse: Bool) -> String? {
+        guard inUse else { return nil }
+        if pushURL == nil {
+            if model.independentKey != nil {
+                return EverydayCopy.keyNeedsServer
             }
-            if let notice = EverydayCopy.serverNotice(for: address) {
-                return notice
-            }
+            return model.linkNote.isEmpty ? EverydayCopy.noKey : model.linkNote
         }
-        return address
+        return EverydayCopy.serverNotice(for: address)
     }
 
     private var pushURL: String? {
