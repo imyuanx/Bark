@@ -120,15 +120,6 @@ struct MainWindowView: View {
                 } else {
                     ForEach(model.savedServers, id: \.self) { address in
                         serverRow(address)
-                        if address == model.serverAddress {
-                            pushLinkRow
-                            if let notice = EverydayCopy.serverNotice(for: address) {
-                                Text(notice)
-                                    .font(.callout)
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
                     }
                 }
                 Button(action: beginAddServer) {
@@ -142,6 +133,8 @@ struct MainWindowView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+            } header: {
+                Text(EverydayCopy.serverField)
             }
         }
         .macGroupedForm()
@@ -189,14 +182,28 @@ struct MainWindowView: View {
 
     private func serverRow(_ address: String) -> some View {
         let inUse = address == model.serverAddress
+        let host = serverHost(address)
         return HStack(alignment: .center, spacing: 12) {
-            Text(address)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(host)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text(serverDetail(address, inUse: inUse))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if inUse {
                 Text(EverydayCopy.inUse)
                     .foregroundStyle(.secondary)
+                if let url = pushURL {
+                    Button(copied ? EverydayCopy.copied : EverydayCopy.copyLink) {
+                        copy(url)
+                    }
+                    .accessibilityLabel(EverydayCopy.copyLink)
+                }
             } else {
                 Button(EverydayCopy.useServer) {
                     model.selectServer(address)
@@ -208,34 +215,30 @@ struct MainWindowView: View {
         }
     }
 
-    @ViewBuilder
-    private var pushLinkRow: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Text(EverydayCopy.activePushLink)
-                .lineLimit(1)
-            Spacer(minLength: 8)
-            if let url = pushURL {
-                Text(url)
-                    .font(.system(.body, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .textSelection(.enabled)
-                Button(copied ? EverydayCopy.copied : EverydayCopy.copyText) {
-                    copy(url)
+    /// Host as the row title. The stored address stays on the second line so a bare URL is not the only label.
+    private func serverHost(_ address: String) -> String {
+        guard case let .saved(saved) = AddressDraft.evaluate(address),
+              let host = URL(string: saved)?.host,
+              !host.isEmpty
+        else {
+            return address
+        }
+        return host
+    }
+
+    private func serverDetail(_ address: String, inUse: Bool) -> String {
+        if inUse {
+            if pushURL == nil {
+                if model.independentKey != nil {
+                    return EverydayCopy.keyNeedsServer
                 }
-            } else if model.independentKey != nil {
-                Text(EverydayCopy.keyNeedsServer)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.trailing)
-            } else {
-                Text(model.linkNote.isEmpty ? EverydayCopy.noKey : model.linkNote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.trailing)
+                return model.linkNote.isEmpty ? EverydayCopy.noKey : model.linkNote
+            }
+            if let notice = EverydayCopy.serverNotice(for: address) {
+                return notice
             }
         }
+        return address
     }
 
     private var pushURL: String? {
